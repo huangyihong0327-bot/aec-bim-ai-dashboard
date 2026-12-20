@@ -1,0 +1,12 @@
+{
+  "status": "pending_permission",
+  "sheet_id": "1Igs2UoBWAb6e7dUcCNCC-mAuO2Qo1XLaGWYP15ZXDe8",
+  "gid": "1098416256",
+  "csv_url": "https://docs.google.com/spreadsheets/d/1Igs2UoBWAb6e7dUcCNCC-mAuO2Qo1XLaGWYP15ZXDe8/export?format=csv&gid=1098416256",
+  "updated_at": "2026-12-21 01:51:00 (UTC+8)",
+  "row_count": 0,
+  "col_count": 0,
+  "headers": [],
+  "rows": [],
+  "message": "等待試算表開啟「知道連結的任何人皆可檢視」。開啟後重新整理本頁（或按右上角立即同步）即會即時載入所有資料，且每天 08:15 由 GitHub Actions 自動雲端備份。"
+}

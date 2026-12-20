@@ -1,0 +1,64 @@
+name: 每日同步試算表與自動發布 GitHub Pages
+
+on:
+  schedule:
+    # 台灣時間 UTC+8 每天早上 08:15（試算表 08:00 更新後 15 分鐘自動抓最新快照）
+    - cron: '15 0 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-deploy"
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 簽出專案程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 從 Google 試算表同步最新每日數據
+        env:
+          SHEET_ID: '1Igs2UoBWAb6e7dUcCNCC-mAuO2Qo1XLaGWYP15ZXDe8'
+          SHEET_GID: '1098416256'
+        run: python scripts/sync_data.py
+
+      - name: 若資料有更新則自動提交回存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sheet_snapshot.json data/sync_history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: 每日自動同步 Google 試算表最新數據 [skip ci]"
+            git push
+          else
+            echo "資料無變動，略過 commit。"
+          fi
+
+      - name: 設定 GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上傳網站靜態檔
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: 部署上線至 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

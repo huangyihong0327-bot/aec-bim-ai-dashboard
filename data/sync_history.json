@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-21 01:52:50 (UTC+8)",
+    "status": "error",
+    "rows": 0,
+    "cols": 0,
+    "note": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "time": "2026-12-21 01:51:00 (UTC+8)",
+    "status": "pending",
+    "rows": 0,
+    "cols": 0,
+    "note": "專案初始化完成，待試算表開啟「知道連結可檢視」與推送至 GitHub Pages"
+  }
+]

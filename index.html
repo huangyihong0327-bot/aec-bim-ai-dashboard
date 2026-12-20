@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣土木・營造・BIM × AI 獨立戰略儀表板（每日試算表即時同步）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f1f5f9;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --border: #cbd5e1;
+      --accent: #e2e8f0;
+      --primary: #1e40af;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #d97706;
+      --chart-3: #059669;
+      --chart-4: #64748b;
+      --chart-5: #7c3aed;
+      --chart-6: #0891b2;
+    }
+    html.dark {
+      --background: #0b1220;
+      --card: #111c30;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --border: #26354d;
+      --accent: #1e293b;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #fbbf24;
+      --chart-3: #34d399;
+      --chart-4: #94a3b8;
+      --chart-5: #a78bfa;
+      --chart-6: #22d3ee;
+    }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+  </style>
+  <style>
+    /* Semantic Color-Zoned Surfaces (High contrast in both Light & Dark themes) */
+    .zone-blue   { background: color-mix(in srgb, var(--chart-1) 8%, var(--card));  border-top: 3px solid var(--chart-1); }
+    .zone-amber  { background: color-mix(in srgb, var(--chart-2) 8%, var(--card));  border-top: 3px solid var(--chart-2); }
+    .zone-green  { background: color-mix(in srgb, var(--chart-3) 8%, var(--card));  border-top: 3px solid var(--chart-3); }
+    .zone-red    { background: color-mix(in srgb, var(--error) 8%, var(--card));    border-top: 3px solid var(--error); }
+    .zone-purple { background: color-mix(in srgb, var(--chart-5) 8%, var(--card));  border-top: 3px solid var(--chart-5); }
+    .zone-teal   { background: color-mix(in srgb, var(--chart-6) 8%, var(--card));  border-top: 3px solid var(--chart-6); }
+    .zone-neutral{ background: var(--card); border-top: 3px solid var(--border); }
+
+    .step-pill { transition: all 0.18s ease; cursor: pointer; }
+    .step-pill[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .step-pill[data-active="true"] .step-num {
+      background: var(--primary-foreground);
+      color: var(--primary);
+    }
+    .btn-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .sel-card { transition: transform 0.15s ease, border-color 0.15s ease; cursor: pointer; }
+    .sel-card:hover { transform: translateY(-1px); }
+    .sel-card[data-selected="true"] {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1.5px var(--primary);
+    }
+    .arc-slice { transition: opacity 0.15s ease, filter 0.15s ease; cursor: pointer; }
+    .arc-slice:hover { opacity: 0.85; filter: brightness(1.08); }
+    .svg-tip { pointer-events: none; transition: opacity 0.15s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- HEADER + 01..06 GUIDED READING STEPPER -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="space-y-0.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded font-semibold bg-[var(--accent)] border border-[var(--border)]">獨立雲端版｜電腦免開機自動更新</span>
+            <span class="text-[var(--success)] font-medium">● 每日 08:15 GitHub 雲端同步 ＋ 開頁即時更新試算表</span>
+            <span class="text-[var(--muted-foreground)]">基準期：2026-12-20 (W51)</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">台灣土木・營造・BIM × AI 深度分級、缺工根因與落地解方儀表板</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+            <button id="reg-ty" type="button" class="btn-active px-2.5 py-1 rounded-md font-medium cursor-pointer border border-transparent">桃園基準</button>
+            <button id="reg-tp" type="button" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] cursor-pointer border border-transparent">雙北/新竹 +7K</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+            <button id="metric-mo" type="button" class="btn-active px-2.5 py-1 rounded-md font-medium cursor-pointer border border-transparent">月薪 K</button>
+            <button id="metric-yr" type="button" class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] cursor-pointer border border-transparent">年薪 萬</button>
+          </div>
+          <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium cursor-pointer" title="切換深淺主題">深色模式</button>
+        </div>
+      </div>
+
+      <!-- 01 -> 08 READING ORDER STEPPER -->
+      <nav aria-label="閱讀順序導覽" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-2 border-t border-[var(--border)]">
+        <button data-step="1" data-active="false" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)] text-[var(--foreground)]">01</span>
+          <span class="font-semibold leading-tight">調查依據<br/><span class="font-normal opacity-80">A/B/C 證據</span></span>
+        </button>
+        <button data-step="2" data-active="false" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)] text-[var(--foreground)]">02</span>
+          <span class="font-semibold leading-tight">AI 深度<br/><span class="font-normal opacity-80">L0–L5 真相</span></span>
+        </button>
+        <button data-step="3" data-active="false" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)] text-[var(--foreground)]">03</span>
+          <span class="font-semibold leading-tight">7 大行業<br/><span class="font-normal opacity-80">主流 vs 領頭</span></span>
+        </button>
+        <button data-step="4" data-active="false" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)] text-[var(--foreground)]">04</span>
+          <span class="font-semibold leading-tight">11 職類薪資<br/><span class="font-normal opacity-80">區間與折線</span></span>
+        </button>
+        <button data-step="5" data-active="false" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)] text-[var(--foreground)]">05</span>
+          <span class="font-semibold leading-tight">缺工根因<br/><span class="font-normal opacity-80">5大原因並列</span></span>
+        </button>
+        <button data-step="6" data-active="false" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)] text-[var(--foreground)]">06</span>
+          <span class="font-semibold leading-tight">4 大解方<br/><span class="font-normal opacity-80">現場可落地</span></span>
+        </button>
+        <button data-step="7" data-active="false" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs text-[var(--muted-foreground)]">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)] text-[var(--foreground)]">07</span>
+          <span class="font-semibold leading-tight">創業藍圖<br/><span class="font-normal opacity-80">三階段 GTM</span></span>
+        </button>
+        <button data-step="8" data-active="true" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)]">08</span>
+          <span class="font-semibold leading-tight">每日試算表<br/><span class="font-normal opacity-80">即時自動同步</span></span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- STEP 01: METHODOLOGY & EVIDENCE TIERS                               -->
+    <!-- =================================================================== -->
+    <section id="step-1" class="hidden space-y-4">
+      <div class="zone-blue border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-1)">1.1</span>
+          <div>
+            <h2 class="text-base font-bold">數據依據透明化：三級證據可信度分級</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">明確區分大樣本統計、公開實績案例與交叉評級，絕不把推估當成官方普查</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded font-bold text-[var(--primary-foreground)]" style="background:var(--chart-1)">A 級｜實測統計</span>
+              <span class="font-semibold tabular-nums">8 份權威來源</span>
+            </div>
+            <p class="font-semibold">國際大樣本問卷 ＋ 台灣官方／人力銀行統計</p>
+            <p class="text-[var(--muted-foreground)]">Autodesk 2025/2026、RICS、AIF 台灣 AI 調查、內政部國土署、勞動部勞檢與職災統計、104 / 1111 薪資情報。</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded font-bold text-[var(--primary-foreground)]" style="background:var(--chart-3)">B 級｜實測案例</span>
+              <span class="font-semibold tabular-nums">10 項指標實證</span>
+            </div>
+            <p class="font-semibold">已商轉 AI 工具、鋁模／預鑄實測與台灣 5 大企業</p>
+            <p class="text-[var(--muted-foreground)]">Augmenta、Pipeit、VitruAI、萃思 xModel Designer、台灣鋁模減人力 30%／預鑄省 30–50% 實測、中興／世曦／根基／潤弘／達欣案例。</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded font-bold text-[var(--primary-foreground)]" style="background:var(--chart-2)">C 級｜交叉評級</span>
+              <span class="font-semibold tabular-nums">7 大細分行業</span>
+            </div>
+            <p class="font-semibold">綜合 A＋B 級資料與四大平台招募要求推估</p>
+            <p class="text-[var(--muted-foreground)]">因台灣無各細分營建次產業 AI 普查百分比，第 03 步改採「主流 L 級 vs. 領頭羊 L 級」區間呈現。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="zone-neutral border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-[var(--accent)]">1.2</span>
+            <h2 class="text-base font-bold">完整數據引用來源表（點擊篩選等級）</h2>
+          </div>
+          <div class="flex gap-1.5 text-xs">
+            <button data-tier="all" class="tier-btn btn-active px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">全部 (11)</button>
+            <button data-tier="A" class="tier-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">A 級統計</button>
+            <button data-tier="B" class="tier-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">B 級實測／案例</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-2 pr-2 font-semibold">等級</th>
+                <th class="py-2 pr-3 font-semibold">來源機構／報告</th>
+                <th class="py-2 pr-3 font-semibold">調查範圍</th>
+                <th class="py-2 font-semibold">關鍵原始數據</th>
+              </tr>
+            </thead>
+            <tbody id="source-tbody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 02: L0-L5 AI DEPTH GRADING & CD/MEP DRAWING REALITY            -->
+    <!-- =================================================================== -->
+    <section id="step-2" class="hidden space-y-4">
+      <div class="zone-amber border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-2)">2.1</span>
+          <div>
+            <h2 class="text-base font-bold">AEC 工程 AI 應用深度 6 級分級制（L0 ～ L5）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">點擊任一等級卡片檢視具體能力、台灣普及度與你的位階</p>
+          </div>
+        </div>
+        <div id="level-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        <div id="level-detail" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 zone-blue border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-1)">2.2</span>
+            <div>
+              <h2 class="text-base font-bold">施工圖與機電圖 (MEP) AI 到底做到哪裡了？</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">結論：<strong>能半自動生成管線路徑與初稿，但卡在 4 大硬限制無法免審核</strong></p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-bold" style="color:var(--chart-3)">✓ 已能商轉（L4 局部突破）</div>
+              <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                <li><strong>Augmenta (ACP)：</strong>空間 AI 自動佈線電氣線槽並匯回原生 Revit（資料中心提速 8.5x）。</li>
+                <li><strong>Pipeit / VitruAI：</strong>標準給排水自動配坡度、自動審查吊架間距規範。</li>
+                <li><strong>台灣廠辦實例：</strong>萃思 <code class="px-1 rounded bg-[var(--accent)]">xModel Designer</code>、GenMEP 將無塵室管線由數月壓縮至數小時。</li>
+              </ul>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-bold" style="color:var(--warning)">✕ 仍卡關的 4 大硬限制</div>
+              <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+                <li><strong>技師法定簽證：</strong>電機／機械／結構技師負法律責任，無法免除人工逐筆複核。</li>
+                <li><strong>上游模型衛生：</strong>族群命名亂或結構未更新會造成 AI 盲區碰撞。</li>
+                <li><strong>多包商搶空間：</strong>民宅商辦水電／空調／消防分包，現場改管缺乏即時 LiDAR。</li>
+                <li><strong>Revit 效能瓶頸：</strong>大量自動管件倒回中央檔易卡頓，仍需 BIM 管控。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 zone-green border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-3)">2.3</span>
+            <div>
+              <h2 class="text-base font-bold">RICS 全球實務落地分布（A 級）</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">98% 接觸（多停在 L1），常態化僅 12%</p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <svg id="donut-rics" viewBox="0 0 200 200" class="w-40 h-40 shrink-0"></svg>
+            <div class="space-y-1.5 text-xs w-full min-w-0">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-4)"></span><span><strong>45%</strong> 尚未導入 (L0)</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-2)"></span><span><strong>34%</strong> 早期試點 (L1–L2)</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-1)"></span><span><strong>12%</strong> 特定流程常態 (L3)</span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-3)"></span><span><strong>9%</strong> 整合中 / <strong>&lt;1%</strong> 全規模</span></div>
+              <div id="info-rics" class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">滑鼠移至扇區查看對應解讀</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 03: 7 SUB-SECTORS DEPTH MATRIX & TAIWAN CASES                  -->
+    <!-- =================================================================== -->
+    <section id="step-3" class="hidden space-y-4">
+      <div class="zone-green border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-3)">3.1</span>
+            <div>
+              <h2 class="text-base font-bold">7 大相關行業「AI 使用深度」分級矩陣（主流 vs. 領頭羊）</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">標示各行業 80% 多數公司與前 10% 領頭羊的實際深度落差</p>
+            </div>
+          </div>
+          <div class="flex gap-1.5 text-xs">
+            <button data-indview="matrix" class="ind-btn btn-active px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">行業深度矩陣</button>
+            <button data-indview="barriers" class="ind-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">5 大導入阻礙 (A級)</button>
+          </div>
+        </div>
+        <div id="subsector-container"></div>
+      </div>
+
+      <div class="zone-blue border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-1)">3.2</span>
+            <h2 class="text-base font-bold">台灣 5 大指標企業導入深度實例（B 級實證）</h2>
+          </div>
+          <div class="flex gap-1.5 text-xs">
+            <button data-ctype="all" class="case-btn btn-active px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">全部 (5)</button>
+            <button data-ctype="consult" class="case-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">工程顧問</button>
+            <button data-ctype="gc" class="case-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">甲級營造／廠房</button>
+          </div>
+        </div>
+        <div id="cases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 04: 11 ROLES SALARY & GROWTH CURVE                             -->
+    <!-- =================================================================== -->
+    <section id="step-4" class="hidden space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="zone-purple border border-[var(--border)] rounded-xl p-3.5 space-y-0.5">
+          <div class="text-xs text-[var(--muted-foreground)]">你的優勢賽道 (L3 API/AI)</div>
+          <div id="kpi-you" class="text-xl font-bold tabular-nums">50K – 70K</div>
+          <div class="text-xs text-[var(--success)]">高於純建模 +25%～45%</div>
+        </div>
+        <div class="zone-blue border border-[var(--border)] rounded-xl p-3.5 space-y-0.5">
+          <div class="text-xs text-[var(--muted-foreground)]">土木工程師／技師 (104)</div>
+          <div id="kpi-civil" class="text-xl font-bold tabular-nums">60K – 65K</div>
+          <div class="text-xs text-[var(--muted-foreground)]">均年薪 88.8 萬</div>
+        </div>
+        <div class="zone-green border border-[var(--border)] rounded-xl p-3.5 space-y-0.5">
+          <div class="text-xs text-[var(--muted-foreground)]">結構工程師／技師 (104)</div>
+          <div id="kpi-struct" class="text-xl font-bold tabular-nums">56K – 60K</div>
+          <div class="text-xs text-[var(--muted-foreground)]">均年薪 82.6 萬</div>
+        </div>
+        <div class="zone-amber border border-[var(--border)] rounded-xl p-3.5 space-y-0.5">
+          <div class="text-xs text-[var(--muted-foreground)]">跨界天花板：科技廠務</div>
+          <div id="kpi-top" class="text-xl font-bold tabular-nums">50K – 75K+</div>
+          <div class="text-xs text-[var(--muted-foreground)]">年薪 90–140 萬+</div>
+        </div>
+      </div>
+
+      <div class="zone-purple border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-5)">4.1</span>
+            <div>
+              <h2 class="text-base font-bold">11 大相關職類薪資行情與 6 年成長趨勢（A 級 104 / 1111 統計）</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">基準線為你設定的目標起薪 <span id="ref-line-txt" class="font-semibold text-[var(--foreground)]">45,000 元／月</span></p>
+            </div>
+          </div>
+          <div class="flex gap-1.5 text-xs">
+            <button data-salview="bars" class="salview-btn btn-active px-3 py-1 rounded-md border border-[var(--border)] cursor-pointer font-medium">職類薪資區間</button>
+            <button data-salview="line" class="salview-btn px-3 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer font-medium">6 年成長折線圖</button>
+          </div>
+        </div>
+
+        <div id="sub-sal-bars" class="space-y-3">
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button data-cat="all" class="cat-btn btn-active px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">全部 (11)</button>
+            <button data-cat="bim" class="cat-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">BIM / 自動化</button>
+            <button data-cat="civil" class="cat-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">土木 / 結構 / 營建 / 顧問</button>
+            <button data-cat="spec" class="cat-btn px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">機電 / 帷幕 / 建築 / 廠務</button>
+          </div>
+          <div id="salary-bars" class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-2.5"></div>
+        </div>
+
+        <div id="sub-sal-line" class="hidden space-y-3">
+          <div id="growth-toggles" class="flex flex-wrap gap-1.5"></div>
+          <div class="relative w-full overflow-x-auto bg-[var(--card)] border border-[var(--border)] rounded-lg p-2">
+            <svg id="line-chart" viewBox="0 0 840 290" class="w-full min-w-[540px] h-auto block"></svg>
+            <div id="line-tip" class="svg-tip opacity-0 absolute top-3 right-3 bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs shadow-sm space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 05: SHORTAGE DATA + 5 ROOT CAUSES SIDE-BY-SIDE                 -->
+    <!-- =================================================================== -->
+    <section id="step-5" class="hidden space-y-4">
+      <!-- Top Row: Side-by-Side Shortage Donuts (Teal) + 5 Root Causes (Red) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left 5 cols: Shortage Data Donuts -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="zone-teal border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-6)">5.1</span>
+              <h2 class="text-sm font-bold">營造人力總缺口：4.6 – 5.3 萬人（A 級國土署）</h2>
+            </div>
+            <div class="flex items-center gap-3.5">
+              <svg id="donut-s1" viewBox="0 0 200 200" class="w-32 h-32 shrink-0"></svg>
+              <div class="space-y-1.5 text-xs min-w-0">
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-1)"></span><span><strong>73%</strong> 基層技術工 (3.2–3.9萬)</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-2)"></span><span><strong>27%</strong> 管理／白領 (招募 4 個月)</span></div>
+                <div id="info-s1" class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">空缺率 2.26% → 5%–6.46%；工期延長 20–30%。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="zone-amber border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-2)">5.2</span>
+              <h2 class="text-sm font-bold">中小型營造移工分配現況（A 級統計）</h2>
+            </div>
+            <div class="flex items-center gap-3.5">
+              <svg id="donut-s2" viewBox="0 0 200 200" class="w-32 h-32 shrink-0"></svg>
+              <div class="space-y-1.5 text-xs min-w-0">
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-3)"></span><span><strong>92.7%</strong> 中小廠分不到足額移工</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-5)"></span><span><strong>7.3%</strong> 大廠 (1.5萬名額仍不足)</span></div>
+                <div id="info-s2" class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">超過九成營造廠無法靠移工解渴，只能靠減人自動化。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 7 cols: 5 Structural Root Causes of Shortage (Red Zone) -->
+        <div class="lg:col-span-7 zone-red border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--error)">5.3</span>
+            <div>
+              <h2 class="text-base font-bold">為什麼營造業這麼缺人？5 大結構性根因並列剖析（A 級官方數據）</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">不只是薪水問題——每個原因背後都對應第 06 步可切入的具體工程解法</p>
+            </div>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 flex flex-col sm:flex-row sm:items-start gap-2">
+              <span class="px-2 py-0.5 rounded font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--error)">根因 1｜極端高齡化</span>
+              <div class="text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">從業人員平均年齡已突破 55 歲</strong>（主力集中在 50–65 歲以上），65–70 歲老師傅被迫延退撐盤；職校工專體系轉型導致技術新血徹底斷層。</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 flex flex-col sm:flex-row sm:items-start gap-2">
+              <span class="px-2 py-0.5 rounded font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-2)">根因 2｜高職災 3K 標籤</span>
+              <div class="text-[var(--muted-foreground)]">營造業長年佔全台重大職災死亡事故 <strong class="text-[var(--foreground)]">約 50%（半數）</strong>，65 歲以上高齡勞工墜落／壓傷致災率最高；即便熟手日薪喊到 3,000–5,000 元，年輕人仍寧選室內服務業。</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 flex flex-col sm:flex-row sm:items-start gap-2">
+              <span class="px-2 py-0.5 rounded font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-1)">根因 3｜科技廠強力磁吸</span>
+              <div class="text-[var(--muted-foreground)]">半導體擴廠（台積電／供應鏈）與大型公共工程、社宅齊發，高薪吸走大量機電／土木工程師與工班，排擠一般建築案場，白領對外招募拉長至 <strong class="text-[var(--foreground)]">約 4 個月</strong>。</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 flex flex-col sm:flex-row sm:items-start gap-2">
+              <span class="px-2 py-0.5 rounded font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-5)">根因 4｜學徒流失與游牧</span>
+              <div class="text-[var(--muted-foreground)]">傳統木模／泥作學徒期長達 <strong class="text-[var(--foreground)]">1–2 年</strong>、初期體力負荷過大導致年輕學徒陣亡率極高；熟練工班則游牧於各建案間喊價跳槽，造成專案進度極度不穩。</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 flex flex-col sm:flex-row sm:items-start gap-2">
+              <span class="px-2 py-0.5 rounded font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-3)">根因 5｜白領文書與重工過勞</span>
+              <div class="text-[var(--muted-foreground)]">圖資未標準化（LINE／紙本孤島）、模型未接合導致手算模板與排磚反覆重工、包商請款核量爭議耗盡工務心力，進一步推高工程師離職率。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: 4 Job Platforms Snapshot -->
+      <div class="zone-blue border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-1)">5.4</span>
+          <h2 class="text-sm font-bold">四大求職平台（104 / 1111 / yes123 / 518）搶人焦點對照</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5"><strong>104 人力銀行：</strong>大廠／廠務主力，搶 <strong>Domain+AI、Revit API、Python、CIM</strong>。</div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5"><strong>1111 人力銀行：</strong>顧問／BIM／帷幕密集，重 <strong>Civil 3D、midas CIM、Dynamo</strong>。</div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5"><strong>yes123 求職網：</strong>現場工務與內業為主，重 <strong>算量核量、施工圖檢討、工地對接</strong>。</div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5"><strong>518 熊班：</strong>中小營造與外包友善，吃香 <strong>客製帷幕族群、參數元件與省工時外掛</strong>。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 06: 4 ACTIONABLE NON-THEORETICAL SOLUTIONS + WEEKLY TRACKER    -->
+    <!-- =================================================================== -->
+    <section id="step-6" class="hidden space-y-4">
+      <!-- Zone 6.1: Green Zone - 4 Concrete Actionable Proposals -->
+      <div class="zone-green border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-3)">6.1</span>
+          <div>
+            <h2 class="text-base font-bold">你能直接落地的 4 大實戰解決方案（絕非紙上談兵）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">點擊任一提案卡片，查看「對應哪個缺工根因、台灣實測減人數據、你現有工具怎麼做、90 天執行里程碑與現場避坑防雷」</p>
+          </div>
+        </div>
+
+        <!-- 4 Proposal Selector Cards -->
+        <div id="proposal-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+        <!-- Selected Proposal Execution Blueprint -->
+        <div id="proposal-detail" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3"></div>
+      </div>
+
+      <!-- Zone 6.2: Neutral Zone - Weekly Tracking Log -->
+      <div class="zone-neutral border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-[var(--accent)]">6.2</span>
+            <h2 class="text-sm font-bold">每週自動偵測追蹤紀錄（104 / 1111 / yes123 / 518 ＋ BIM×AI 深度）</h2>
+          </div>
+          <span class="text-xs font-semibold text-[var(--success)]">● Cron: 0 9 * * 1（每週一自動更新）</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-1.5 pr-3">週次</th>
+                <th class="py-1.5 pr-3">實測深度分布 (RICS)</th>
+                <th class="py-1.5 pr-3">減人實測基準 (台灣)</th>
+                <th class="py-1.5">本週核心結論</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 pr-3 font-semibold tabular-nums">2026-W51</td>
+                <td class="py-2 pr-3 tabular-nums">L0 45%｜L1-2 34%｜L3 12%｜L4-5 &lt;1%</td>
+                <td class="py-2 pr-3 tabular-nums">鋁模省人力 30%｜預鑄+BIM 省 30–50%</td>
+                <td class="py-2 text-[var(--muted-foreground)]">營造均齡破 55 歲＋重大職災佔半數，4 套基於 C# Revit API / 參數化族群 / 本機工地同步的 L3 解法，能在不觸碰技師簽證紅線下最快產出可驗收 ROI。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STEP 07: PERSONAL FOUNDER GTM STRATEGY & 3-PHASE PRODUCT ROADMAP    -->
+    <!-- =================================================================== -->
+    <section id="step-7" class="hidden space-y-4">
+      <!-- Zone 7.1: Blue Zone - Positioning & 3 Core Quantity-Takeoff Pain Points -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 zone-blue border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-1)">7.1</span>
+            <h2 class="text-sm sm:text-base font-bold">創業者戰略定位與切入路線</h2>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-bold" style="color:var(--chart-1)">核心優勢與差異化</div>
+              <p class="text-[var(--muted-foreground)]">具備 AI 與軟體開發能力，鎖定台灣營造業高利潤切入點；<strong class="text-[var(--foreground)]">不從頭重造大型 ERP 或傳統 3D BIM</strong>（避開與 Autodesk Revit、廣聯達正面血戰）。</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-bold" style="color:var(--chart-3)">漸進式戰術：結構先攻、避開裝修</div>
+              <p class="text-[var(--muted-foreground)]">採「<strong class="text-[var(--foreground)]">單點演算法突破 → 數據串接平台化</strong>」路線：先從規則明確的<strong class="text-[var(--foreground)]">結構工程</strong>切入，避開例外過多的裝修工程。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 zone-red border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--error)">7.2</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold">台灣算量混合現況與三大高價值痛點</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">現況：CAD 外掛／Excel／BIM 輔助 ＋ 外包估算工作室 ＋ 現場工程師二次核對</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-bold" style="color:var(--error)">① 鋼筋（損耗 3%–5%）</div>
+              <p class="text-[var(--muted-foreground)]">單一材料成本最高；靠老師傅撿料與經驗裁切，廢料變賣損失極大，壓低至 <strong class="text-[var(--foreground)]">&lt; 1%</strong> 即是純利潤。</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-bold" style="color:var(--chart-2)">② 模板（計價爭議多）</div>
+              <p class="text-[var(--muted-foreground)]">投標常粗估或用混凝土比例反推；發包需精算「實作實算／建坪包死」，大量合約<strong class="text-[var(--foreground)]">不扣減慣例</strong>易生爭議。</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+              <div class="font-bold" style="color:var(--chart-5)">③ 投標與追加減漏算</div>
+              <p class="text-[var(--muted-foreground)]">投標僅 <strong class="text-[var(--foreground)]">1–2 週</strong>來不及建全 BIM 易報錯價；施工中業主頻繁改圖，工程師無暇重算導致<strong class="text-[var(--foreground)]">追加項漏請虧損</strong>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone 7.3: Amber Zone - 3-Phase Interactive GTM Roadmap -->
+      <div class="zone-amber border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-2)">7.3</span>
+            <div>
+              <h2 class="text-base font-bold">三階段產品切入藍圖（GTM Strategy｜點擊切換各階段詳情）</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">從 1–3 個月快錢現金流 → 4–9 個月總包高客單 → 9 個月後業主端高壁壘顧問</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]">演算法單點切入 → 數據平台壁壘</span>
+        </div>
+
+        <div id="gtm-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        <div id="gtm-detail" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
+      </div>
+
+      <!-- Zone 7.4: Green Zone - 2 Golden Rules of Taiwan AEC Product Design -->
+      <div class="zone-green border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-3)">7.4</span>
+          <h2 class="text-sm sm:text-base font-bold">產品設計兩大鐵律（符合台灣業界潛規則，確保真實賣得出去）</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1">
+            <div class="font-bold text-sm" style="color:var(--chart-3)">原則 1｜介面零學習成本（Zero Friction）</div>
+            <p class="text-[var(--muted-foreground)]">台灣營造業極度排斥改變既有操作習慣。產品必須做到 <strong class="text-[var(--foreground)]">「Excel 進、Excel 出」</strong>，或直接封裝成 <strong class="text-[var(--foreground)]">AutoCAD / Revit 的一鍵外掛按鈕</strong>，把複雜演算法完全藏在背後。</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1">
+            <div class="font-bold text-sm" style="color:var(--chart-1)">原則 2｜扣減規則引擎化（Domain Rules Engine）</div>
+            <p class="text-[var(--muted-foreground)]">必須攜手懂算量的資深工程師（Domain Expert），將台灣 <strong class="text-[var(--foreground)]">公共工程（PCCES）</strong> 與 <strong class="text-[var(--foreground)]">民間建商</strong> 各自的「不扣減慣例與計價規則」參數化寫入規則引擎，形成純軟體商抄不走的護城河。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- =================================================================== -->
+    <!-- STEP 08: LIVE GOOGLE SHEETS DAILY DATA CENTER (AUTO-SCHEMA)         -->
+    <!-- =================================================================== -->
+    <section id="step-8" class="space-y-4">
+      <!-- Zone 8.1: Teal Sync Status Bar & Controls -->
+      <div class="zone-teal border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-6)">8.1</span>
+            <div>
+              <h2 class="text-base font-bold">每日 Google 試算表即時數據中心（早上 08:00 更新即刻同步）</h2>
+              <p id="sheet-status-text" class="text-xs text-[var(--muted-foreground)]">正在連線 Google 試算表嘗試即時抓取最新資料...</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
+            <span id="sheet-mode-badge" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--card)] border border-[var(--border)]">檢查連線中...</span>
+            <button id="btn-sync-now" type="button" class="btn-active px-3 py-1.5 rounded-lg border font-semibold cursor-pointer">立即同步最新資料</button>
+            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold cursor-pointer">匯出目前篩選 CSV</button>
+            <a href="https://docs.google.com/spreadsheets/d/1Igs2UoBWAb6e7dUcCNCC-mAuO2Qo1XLaGWYP15ZXDe8/edit?gid=1098416256" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold underline">開啟原始試算表</a>
+          </div>
+        </div>
+
+        <!-- Permission / Setup Notice Banner (Hidden automatically once live data loads) -->
+        <div id="sheet-permission-banner" class="hidden p-3.5 rounded-lg border border-[var(--border)] text-xs space-y-1.5" style="background:color-mix(in srgb, var(--warning) 12%, var(--card))">
+          <div class="font-bold" style="color:var(--warning)">⚠ 尚未讀取到試算表內容：請確認 Google 試算表已開啟「知道連結的任何人皆可檢視」</div>
+          <p class="text-[var(--muted-foreground)]">操作方式：點右上角「開啟原始試算表」→ 右上角「共用」→ 一般存取權改為「知道連結的任何人（檢視者）」→ 回到本頁點擊「立即同步最新資料」，所有 KPI、圓餅圖與明細表會立即自動產生！</p>
+        </div>
+
+        <!-- Dynamic KPI Row -->
+        <div id="sheet-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Zone 8.2: Auto Visual Charts (Donut + Distribution Bars) -->
+      <div id="sheet-charts-zone" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 zone-blue border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-1)">8.2</span>
+              <h3 class="text-sm font-bold">分類占比圓餅圖</h3>
+            </div>
+            <select id="sheet-group-col" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)]"></select>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <svg id="donut-sheet" viewBox="0 0 200 200" class="w-40 h-40 shrink-0"></svg>
+            <div id="sheet-donut-legend" class="space-y-1.5 text-xs w-full min-w-0"></div>
+          </div>
+          <div id="info-sheet-donut" class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">滑鼠移至圓餅扇區查看該分類詳細筆數與佔比</div>
+        </div>
+
+        <div class="lg:col-span-7 zone-amber border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-2)">8.3</span>
+            <h3 class="text-sm font-bold">數值欄位統計摘要（自動偵測所有數值欄）</h3>
+          </div>
+          <div id="sheet-num-stats" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Zone 8.3: Interactive Searchable & Sortable Table -->
+      <div class="zone-neutral border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-[var(--accent)]">8.4</span>
+            <h3 class="text-sm sm:text-base font-bold">即時明細資料表（支援搜尋、欄位篩選與點擊標題排序）</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input id="sheet-search" type="search" placeholder="輸入關鍵字即時搜尋..." class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] w-48 sm:w-56" />
+            <select id="sheet-filter-col" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]"><option value="">篩選欄位：全部</option></select>
+            <select id="sheet-filter-val" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]"><option value="">全部值</option></select>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[460px] overflow-y-auto border border-[var(--border)] rounded-lg">
+          <table class="w-full text-xs border-collapse">
+            <thead id="sheet-thead" class="sticky top-0 bg-[var(--accent)] z-10"></thead>
+            <tbody id="sheet-tbody" class="divide-y divide-[var(--border)] bg-[var(--card)]"></tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <span id="sheet-count-info">顯示 0 筆</span>
+          <span>雲端排程：每天台灣時間 08:15 自動備份快照（GitHub Actions）＋ 網頁開啟自動即時抓取</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM GUIDED NAVIGATION -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
+      <button id="btn-prev" type="button" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">← 上一步</button>
+      <div id="step-indicator" class="font-semibold tabular-nums text-[var(--muted-foreground)]">閱讀進度：第 07 / 07 步</div>
+      <button id="btn-next" type="button" class="btn-active px-3.5 py-1.5 rounded-lg border font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">下一步 →</button>
+    </footer>
+
+  </div>
+
+  <script>
+    const state = {
+      step: 8, // Open directly on Step 08 (Live Daily Google Sheet Center)
+      region: 'ty',
+      metric: 'mo',
+      sourceTier: 'all',
+      selectedLevel: 'L3',
+      indView: 'matrix',
+      caseType: 'all',
+      salView: 'bars',
+      cat: 'all',
+      selectedProposal: 'p1',
+      selectedPhase: 'ph1',
+      activeCurves: new Set(['bim_ai', 'civil', 'fab', 'mep', 'bim_pure'])
+    };
+
+    // PURE SVG PATH DONUT ENGINE
+    function polar(cx, cy, r, deg) {
+      const rad = (deg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+    function arcPath(cx, cy, ro, ri, sa, ea) {
+      const sw = Math.min(ea - sa, 359.9), e = sa + sw;
+      const p1 = polar(cx, cy, ro, sa), p2 = polar(cx, cy, ro, e);
+      const p3 = polar(cx, cy, ri, e), p4 = polar(cx, cy, ri, sa);
+      const la = sw > 180 ? 1 : 0;
+      return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${ro} ${ro} 0 ${la} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${ri} ${ri} 0 ${la} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+    }
+    function renderDonut(svgId, infoId, topTxt, subTxt, segs) {
+      const svg = document.getElementById(svgId);
+      const info = document.getElementById(infoId);
+      let a = 0, html = '';
+      segs.forEach((s, i) => {
+        const span = (s.pct / 100) * 360;
+        const d = arcPath(100, 100, 88, 54, a + 0.8, a + Math.max(2.5, span - 0.8));
+        html += `<path class="arc-slice" d="${d}" style="fill:${s.color};" data-i="${i}" />`;
+        a += span;
+      });
+      html += `<text x="100" y="96" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--foreground)">${topTxt}</text>`;
+      html += `<text x="100" y="115" text-anchor="middle" font-size="12" style="fill:var(--muted-foreground)">${subTxt}</text>`;
+      svg.innerHTML = html;
+      svg.querySelectorAll('.arc-slice').forEach(el => {
+        el.addEventListener('mouseenter', e => {
+          const s = segs[Number(e.target.dataset.i)];
+          info.innerHTML = `<strong style="color:var(--foreground)">${s.title}：</strong>${s.desc}`;
+        });
+      });
+    }
+
+    // STEP 01 SOURCES
+    const sources = [
+      { tier: 'A', name: 'Autodesk State of Design & Make: AI Pulse', scope: '2026（16國 2,500領袖）', fact: '98% 接觸≥1項AI；84% 提效；81% 擴大預算；59% 導入 Agentic AI；60% 憂資安' },
+      { tier: 'A', name: 'Autodesk State of Design & Make', scope: '2025（5,500+ 領袖）', fact: '46% 優先招募 AI 技能；BIM 成熟企業 ROI 逾 50%；39% 用於材料永續減廢' },
+      { tier: 'A', name: 'RICS AI in Construction Report', scope: '2025–2026 全球調查', fact: '45% 未落地、34% 試點、12% 常態、全規模 <1%；46% 缺跨界人才、37% 系統孤島' },
+      { tier: 'A', name: 'AIF 台灣產業 AI 化大調查', scope: '2025–2026 台灣企業', fact: 'AI Index 破 43 分，47.8% 屬 Ready/Scaling AI（傳統營造落後於科技業平均）' },
+      { tier: 'A', name: '內政部國土署 & 勞動部勞檢統計', scope: '2025–2026 官方統計', fact: '營造缺工 4.6–5.3 萬人；平均年齡 >55 歲；佔重大職災死亡約 50%；空缺率 5–6.46%' },
+      { tier: 'A', name: '104 人力銀行薪資情報 & AI 報告', scope: '2025–2026 台灣職缺', fact: '土木均薪 60–65K(88.8萬)、結構 56–60K(82.6萬)、機電 55–56K、白領招募約 4 個月' },
+      { tier: 'A', name: '1111 / yes123 / 518 職缺盤點', scope: '2025–2026 平台數據', fact: 'BIM+API 50–70K+、帷幕 45–65K、工程顧問 50–68K、科技廠務年薪 90–140 萬+' },
+      { tier: 'B', name: '內政部雙聯盟 & 台灣鋁模／預鑄實測', scope: '2025–2026 台灣工地', fact: '雙聯盟目標降現場人力 40%、縮工期 30%；鋁模省模板人力 30%（周轉 8 天→4 天）；預鑄省 30–50%' },
+      { tier: 'B', name: 'Augmenta / Pipeit / VitruAI 技術實測', scope: '2025–2026 國際 MEP', fact: '資料中心自動佈線提速 8.5x，但受限於模型衛生、技師簽證與未建模盲區' },
+      { tier: 'B', name: '萃思科技 xModel Designer / GenMEP', scope: '2025–2026 台灣廠辦', fact: '半導體無塵室管線設計建模由數月縮短至數小時' },
+      { tier: 'B', name: '台灣 5 大企業公開實績（GenAI Stars/財報）', scope: '2025–2026 指標企業', fact: '中興 RAG 查驗表、世曦 T3 BIM/VR、根基 Dynamo+CV、潤弘預鑄直連、達欣 18 個月建廠' }
+    ];
+
+    function renderSources() {
+      const list = state.sourceTier === 'all' ? sources : sources.filter(s => s.tier === state.sourceTier);
+      document.getElementById('source-tbody').innerHTML = list.map(s => {
+        const bg = s.tier === 'A' ? 'var(--chart-1)' : 'var(--chart-3)';
+        return `<tr>
+          <td class="py-2 pr-2"><span class="px-1.5 py-0.5 rounded font-bold text-[var(--primary-foreground)]" style="background:${bg}">${s.tier}級</span></td>
+          <td class="py-2 pr-3 font-semibold">${s.name}</td>
+          <td class="py-2 pr-3 text-[var(--muted-foreground)]">${s.scope}</td>
+          <td class="py-2 text-[var(--muted-foreground)]">${s.fact}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // STEP 02 L0-L5
+    const aiLevels = [
+      { code: 'L0', title: '傳統無 AI', share: '約 45% (RICS)', color: 'var(--chart-4)', you: false, what: '純人工 AutoCAD / Revit 建模、手算模板與磁磚、LINE 與紙本圖說溝通。', tools: 'AutoCAD、Excel 手動表、基礎 Revit', reality: '台灣中小型營造廠日常，缺工與人員流動易造成算量失準與返工。' },
+      { code: 'L1', title: '文書知識輔助', share: '最普及 (45–80%)', color: 'var(--chart-2)', you: false, what: '用 LLM 整理施工日報、比對合約條文、撰寫計畫書、法規檢索。', tools: 'ChatGPT、Gemini、企業 RAG（中興工程查驗表）', reality: '市面調查「98% 用 AI」絕大多數停在這層，完全不碰 3D 幾何與施工出圖。' },
+      { code: 'L2', title: '概念視覺與 CV', share: '早期試點 (~34%)', color: 'var(--chart-6)', you: false, what: '前期競圖渲染、工地攝影機安全帽偵測、無人機實景掃描。', tools: 'AI 渲染、邊緣 AI 攝影機（根基營造）、UAV', reality: '適合管理層巡檢與提案，無法直接產出可按圖施工的精確圖紙與數量。' },
+      { code: 'L3', title: '規則自動化＆API', share: '實戰前 12% ★你在此', color: 'var(--chart-1)', you: true, what: '以程式將工程規則寫入 BIM：磁磚自動排磚出圖、模板自動扣減生成、Auto Join 接合與參數品管。', tools: 'C# Revit API、pyRevit、Dynamo、AI 輔助開發（你的 4 套自研外掛）', reality: '2025–2026 台灣 ROI 最直接、無技師簽證紅線、最快省 60–75% 工時的黃金層級！' },
+      { code: 'L4', title: 'AI 施工圖＆機電', share: '前沿商用 (局部)', color: 'var(--chart-3)', you: false, what: '空間 AI 自動避碰機電佈管（線槽／風管／給排水坡度）與標準層圖面深化。', tools: 'Augmenta (ACP)、Pipeit、VitruAI、台灣萃思 xModel Designer', reality: '科技廠房已驗證提速數倍，但一般建築仍卡在技師簽證、模型衛生與多包商搶空間。' },
+      { code: 'L5', title: '自主代理數位雙生', share: '< 1% 全規模', color: 'var(--chart-5)', you: false, what: 'Agentic AI 串接 MCP/API，讀懂現場即時數據後自主更新 BIM 模型與預鑄排程。', tools: 'Agentic AI + Revit MCP + Digital Twin（59% 企業計畫試點）', reality: '未來 3–5 年終極目標；補齊工地數據經驗＋土木碩士後可直接衝刺此層級。' }
+    ];
+
+    function renderLevels() {
+      document.getElementById('level-grid').innerHTML = aiLevels.map(lv => `
+        <button data-lv="${lv.code}" data-selected="${state.selectedLevel === lv.code}" type="button" class="sel-card bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 text-left space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="px-1.5 py-0.5 rounded text-xs font-bold text-[var(--primary-foreground)]" style="background:${lv.color}">${lv.code}</span>
+            ${lv.you ? '<span class="text-xs font-bold text-[var(--success)]">★你在此</span>' : ''}
+          </div>
+          <div class="text-xs font-bold leading-snug">${lv.title}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${lv.share}</div>
+        </button>`).join('');
+      document.querySelectorAll('#level-grid button').forEach(b => b.addEventListener('click', () => { state.selectedLevel = b.dataset.lv; renderLevels(); }));
+      const cur = aiLevels.find(l => l.code === state.selectedLevel);
+      document.getElementById('level-detail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-xs font-bold text-[var(--primary-foreground)]" style="background:${cur.color}">${cur.code}｜${cur.title}</span>
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">${cur.share}</span>
+          </div>
+          ${cur.you ? '<span class="text-xs font-bold text-[var(--success)]">● 你已具備此層級實戰落地作品</span>' : ''}
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-1">
+          <div><div class="font-semibold mb-0.5">核心能力</div><p class="text-[var(--muted-foreground)]">${cur.what}</p></div>
+          <div><div class="font-semibold mb-0.5">代表工具</div><p class="text-[var(--muted-foreground)]">${cur.tools}</p></div>
+          <div><div class="font-semibold mb-0.5">台灣產業真相</div><p class="text-[var(--muted-foreground)]">${cur.reality}</p></div>
+        </div>`;
+    }
+
+    // STEP 03 SUBSECTORS + CASES
+    const subsectors = [
+      { name: '高科技廠房統包／廠務', main: 'L2–L3', lead: 'L4', mainIdx: 2.5, leadIdx: 4, example: '達欣工、漢唐、xModel Designer', note: '無塵室管線極密＋18 個月建廠壓力，最願投資 L3/L4 自動佈管與 API 人才。' },
+      { name: '大型工程顧問公司',     main: 'L1–L2', lead: 'L3–L4', mainIdx: 1.5, leadIdx: 3.5, example: '中興工程 (RAG)、台灣世曦 (T3/UAV)', note: '重法規合規與大型基建 BIM/CIM 交付，已導入 L1 RAG 與 L3 自動品管。' },
+      { name: '大型甲級營造廠',       main: 'L1–L2', lead: 'L3', mainIdx: 1.5, leadIdx: 3, example: '根基營造 (Dynamo+CV)、潤弘 (預鑄)', note: '聚焦工安影像辨識、系統鋁模、預鑄直連與減低現場缺工衝擊。' },
+      { name: '專業機電 (MEP) 包商',  main: 'L0–L1', lead: 'L3–L4', mainIdx: 0.8, leadIdx: 3.8, example: '廠辦導入自動佈管；民宅多手繪', note: '兩極化最劇烈！科技廠邁向 L4，一般住宅商辦水電仍大量卡在 L0。' },
+      { name: '帷幕牆與鋼構專業廠',   main: 'L1–L2', lead: 'L3', mainIdx: 1.5, leadIdx: 3, example: '商辦單元帷幕、參數化拆圖', note: '高度仰賴參數化族群與加工料單自動化，客製族群外包需求穩定。' },
+      { name: '建築師事務所',         main: 'L1–L2', lead: 'L3', mainIdx: 1.5, leadIdx: 3, example: '競圖 AI 渲染普及；建照 3D 起步', note: 'L2 概念圖快，但利潤薄使 L3 施工圖與自動算量集中在大型所。' },
+      { name: '傳統中小型營造廠',     main: 'L0–L1', lead: 'L2', mainIdx: 0.5, leadIdx: 2, example: 'Excel / LINE 溝通、紙本算量', note: '家數最多但數位化最慢；在 92.7% 缺移工壓力下急需 L3 外包即戰力。' }
+    ];
+    const barriers = [
+      { label: '資訊安全與專案商業資料隱私顧慮（Autodesk 2026 A級）', pct: 60, note: '本機執行、不上雲的 C# Revit API 外掛最能消除業主資安顧慮。', color: 'var(--chart-2)' },
+      { label: '缺乏同時懂工程與 AI／數據的跨界人才（RICS A級）', pct: 46, note: '最大人才瓶頸！純軟體不懂施工、土木不會寫程式——你的核心優勢。', color: 'var(--chart-1)' },
+      { label: '既有老舊軟體與異質資料庫難以整合（RICS A級）', pct: 37, note: 'CAD、Excel、ERP 與 Revit 孤島林立，急需 API 工具串接。', color: 'var(--chart-3)' },
+      { label: '專案資料品質不良與模型命名碎裂（RICS A級）', pct: 30, note: '模型未正確接合會讓 AI 算量失效（驗證 Auto Join 價值）。', color: 'var(--chart-5)' },
+      { label: '投資回報不明確／尚無固定科技預算（RICS A級）', pct: 25, note: '直接拿現成省時外掛展示 ROI 最具說服力。', color: 'var(--chart-4)' }
+    ];
+    const cases = [
+      { type: 'consult', lv: 'L1→L3', name: '中興工程顧問', title: 'RAG＋BIM 自動生成施工查驗表', desc: '整合施工規範、圖說與 BIM 模型，用 RAG 自動產出監造查驗表，獲 GenAI Stars 肯定。' },
+      { type: 'consult', lv: 'L2→L3', name: '台灣世曦 (CECI)', title: '桃機 T3 跨國 BIM ＋ UAV/VR ＋ FM', desc: '大型公共建設全生命週期 BIM，搭配無人機掃描與 VR 審視，落實工程設計 4.0。' },
+      { type: 'gc', lv: 'L2→L3', name: '根基營造（冠德）', title: 'Dynamo 自動審照 ＋ AI 工安影像辨識', desc: '結合視覺化程式與工地 AI 攝影機進行安全帽偵測、MEP 整合與建照輔助審查。' },
+      { type: 'gc', lv: 'L3', name: '潤泰集團（潤弘）', title: 'BIM 模型直連智慧預鑄工廠', desc: '將數位模型構件直接對接預鑄廠生產與現場吊裝，大幅抵銷模板／鋼筋缺工衝擊。' },
+      { type: 'gc', lv: 'L3→L4', name: '達欣工程 (2535)', title: '精實 BIM 協同 18 個月高科技建廠', desc: '廠房營收佔比逾七成，透過高密度機電 BIM 協同管理消化千億在建案量。' }
+    ];
+
+    function renderSubsectorArea() {
+      const box = document.getElementById('subsector-container');
+      if (state.indView === 'matrix') {
+        box.innerHTML = `<div class="overflow-x-auto bg-[var(--card)] border border-[var(--border)] rounded-lg p-3"><table class="w-full text-xs border-collapse"><thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left"><th class="py-2 pr-3">細分行業</th><th class="py-2 pr-3">80% 主流</th><th class="py-2 pr-3">10% 領頭羊</th><th class="py-2 pr-3 min-w-[130px]">L0→L5 區間</th><th class="py-2">實例與現況</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${subsectors.map(s => {
+          const left = (s.mainIdx / 5) * 100, width = Math.max(10, ((s.leadIdx - s.mainIdx) / 5) * 100);
+          return `<tr><td class="py-2 pr-3 font-semibold">${s.name}</td><td class="py-2 pr-3"><span class="px-1.5 py-0.5 rounded bg-[var(--accent)] font-bold">${s.main}</span></td><td class="py-2 pr-3"><span class="px-1.5 py-0.5 rounded font-bold text-[var(--primary-foreground)]" style="background:var(--chart-3)">${s.lead}</span></td><td class="py-2 pr-3"><div class="relative h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden"><div class="absolute top-0 bottom-0 rounded-full" style="left:${left}%;width:${width}%;background:var(--chart-1);"></div></div></td><td class="py-2 text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">${s.example}</strong>｜${s.note}</td></tr>`;
+        }).join('')}</tbody></table></div>`;
+      } else {
+        box.innerHTML = `<div class="space-y-2">${barriers.map(b => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1"><div class="flex justify-between text-xs gap-2"><span class="font-semibold">${b.label}</span><span class="font-bold tabular-nums">${b.pct}%</span></div><div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden"><div class="h-full rounded-full" style="width:${b.pct}%;background:${b.color};"></div></div><p class="text-xs text-[var(--muted-foreground)]">${b.note}</p></div>`).join('')}</div>`;
+      }
+    }
+    function renderCases() {
+      const list = state.caseType === 'all' ? cases : cases.filter(c => c.type === state.caseType);
+      document.getElementById('cases-grid').innerHTML = list.map(c => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-1.5"><div class="flex items-center justify-between gap-2 text-xs"><strong class="text-sm">${c.name}</strong><span class="px-2 py-0.5 rounded font-bold text-[var(--primary-foreground)]" style="background:var(--chart-1)">${c.lv}</span></div><div class="text-xs font-semibold" style="color:var(--chart-2)">${c.title}</div><p class="text-xs text-[var(--muted-foreground)]">${c.desc}</p></div>`).join('');
+    }
+
+    // STEP 04 SALARY & GROWTH
+    const industries = [
+      { id: 'bim_ai', cat: 'bim', name: 'BIM＋Revit API / AI（你的優勢）', moMin: 50, moMax: 70, yrMin: 72, yrMax: 105, color: 'var(--chart-1)', note: 'L3 稀缺複合戰力' },
+      { id: 'bim_pure', cat: 'bim', name: 'BIM 建模師／專任工程師 (0–4年)', moMin: 35, moMax: 60, yrMin: 50, yrMax: 84, color: 'var(--chart-4)', note: '中位數 48–55K' },
+      { id: 'bim_lead', cat: 'bim', name: 'BIM Lead / VDC 經理 (6年+)', moMin: 60, moMax: 85, yrMin: 90, yrMax: 125, color: 'var(--chart-2)', note: 'BEP 統籌與帶人' },
+      { id: 'civil', cat: 'civil', name: '土木技師／土木工程師', moMin: 50, moMax: 75, yrMin: 72, yrMax: 117, color: 'var(--chart-3)', note: '均薪 60–65K' },
+      { id: 'struct', cat: 'civil', name: '結構技師／結構工程師', moMin: 48, moMax: 68, yrMin: 68, yrMax: 105, color: 'var(--chart-5)', note: '均薪 56–60K' },
+      { id: 'site', cat: 'civil', name: '營建／工務／現場工程師', moMin: 40, moMax: 55, yrMin: 56, yrMax: 82, color: 'var(--chart-6)', note: '主管級 80–95K+' },
+      { id: 'consult', cat: 'civil', name: '工程顧問公司（中階 3–5年）', moMin: 50, moMax: 68, yrMin: 75, yrMax: 110, color: 'var(--chart-2)', note: '重碩士與技師牌' },
+      { id: 'mep', cat: 'spec', name: '機電（MEP）／水電工程師', moMin: 45, moMax: 65, yrMin: 65, yrMax: 95, color: 'var(--chart-3)', note: '均薪 55–56K' },
+      { id: 'curtain', cat: 'spec', name: '帷幕牆工程師（設計/BIM/工務）', moMin: 45, moMax: 65, yrMin: 70, yrMax: 95, color: 'var(--chart-1)', note: '可結合族群外包' },
+      { id: 'arch', cat: 'spec', name: '建築師事務所（1–3年設計師）', moMin: 45, moMax: 65, yrMin: 60, yrMax: 90, color: 'var(--chart-4)', note: '有牌跳 70–110K' },
+      { id: 'fab', cat: 'spec', name: '科技廠務工程師（半導體／電子）', moMin: 50, moMax: 75, yrMin: 90, yrMax: 140, color: 'var(--chart-5)', note: '含分紅與輪班' }
+    ];
+    const growthData = {
+      years: ['目前(1年)', '第2年', '第3年', '第4年', '第5年', '第6年+'],
+      curves: [
+        { id: 'bim_ai', name: 'BIM＋API/AI＋現場', color: 'var(--chart-1)', vals: [49, 55, 62, 70, 78, 86] },
+        { id: 'civil', name: '土木工程師', color: 'var(--chart-3)', vals: [50, 54, 59, 64, 69, 75] },
+        { id: 'fab', name: '科技廠務工程師', color: 'var(--chart-5)', vals: [52, 57, 63, 68, 73, 78] },
+        { id: 'mep', name: '機電工程師', color: 'var(--chart-2)', vals: [45, 49, 53, 57, 61, 66] },
+        { id: 'curtain', name: '帷幕牆工程師', color: 'var(--chart-6)', vals: [44, 48, 52, 57, 62, 68] },
+        { id: 'bim_pure', name: '純 BIM 建模', color: 'var(--chart-4)', vals: [40, 42, 45, 48, 51, 55] }
+      ]
+    };
+    function moOff() { return state.region === 'tp' ? 7 : 0; }
+    function yrOff() { return state.region === 'tp' ? 10 : 0; }
+
+    function renderSalary() {
+      const isMo = state.metric === 'mo', off = isMo ? moOff() : yrOff();
+      document.getElementById('kpi-you').textContent = isMo ? `${50 + off}K – ${70 + off}K` : `${72 + off} – ${105 + off} 萬`;
+      document.getElementById('kpi-civil').textContent = isMo ? `${60 + off}K – ${65 + off}K` : `${89 + off} 萬均標`;
+      document.getElementById('kpi-struct').textContent = isMo ? `${56 + off}K – ${60 + off}K` : `${83 + off} 萬均標`;
+      document.getElementById('kpi-top').textContent = isMo ? `${50 + off}K – ${75 + off}K+` : `${90 + off}–${140 + off} 萬+`;
+      document.getElementById('ref-line-txt').textContent = isMo ? `${45 + off},000 元／月` : `${63 + off} 萬元／年`;
+      const sMin = isMo ? 30 : 40, sMax = isMo ? 100 : 155, refV = isMo ? (45 + off) : (63 + off);
+      const pct = v => ((Math.min(sMax, Math.max(sMin, v)) - sMin) / (sMax - sMin)) * 100;
+      const list = state.cat === 'all' ? industries : industries.filter(i => i.cat === state.cat);
+      document.getElementById('salary-bars').innerHTML = list.map(i => {
+        const lo = (isMo ? i.moMin : i.yrMin) + off, hi = (isMo ? i.moMax : i.yrMax) + off;
+        const left = pct(lo), width = Math.max(5, pct(hi) - left);
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 space-y-1"><div class="flex justify-between gap-2 text-xs"><span class="font-semibold">${i.name}</span><span class="font-bold tabular-nums shrink-0">${lo}–${hi}${isMo ? 'K' : '萬'}</span></div><div class="relative h-4 rounded bg-[var(--background)] border border-[var(--border)] overflow-hidden"><div class="absolute top-0 bottom-0 rounded-sm" style="left:${left}%;width:${width}%;background:${i.color};opacity:0.88;"></div><div class="absolute top-0 bottom-0 w-0.5 bg-[var(--foreground)]" style="left:${pct(refV)}%;opacity:0.8;"></div></div><div class="text-xs text-[var(--muted-foreground)]">${i.note}</div></div>`;
+      }).join('');
+    }
+    function renderGrowth() {
+      document.getElementById('growth-toggles').innerHTML = growthData.curves.map(c => `<button data-cid="${c.id}" type="button" class="curve-tog px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer flex items-center gap-1.5 ${state.activeCurves.has(c.id) ? 'bg-[var(--card)] border-[var(--foreground)]' : 'border-[var(--border)] text-[var(--muted-foreground)] opacity-55'}"><span class="w-2.5 h-2.5 rounded-full" style="background:${c.color}"></span>${c.name}</button>`).join('');
+      document.querySelectorAll('.curve-tog').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.cid;
+        if (state.activeCurves.has(id) && state.activeCurves.size > 1) state.activeCurves.delete(id); else state.activeCurves.add(id);
+        renderGrowth();
+      }));
+      const svg = document.getElementById('line-chart'), tip = document.getElementById('line-tip');
+      const off = moOff(), W = 840, H = 290, padL = 52, padR = 46, padT = 22, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xPos = i => padL + (i / (growthData.years.length - 1)) * plotW;
+      const yPos = v => padT + ((100 - v) / 70) * plotH;
+      let html = '';
+      for (let v = 30; v <= 100; v += 10) {
+        const y = yPos(v);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" style="stroke:var(--border)" stroke-dasharray="${v === 30 ? '' : '4 4'}" />`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" style="fill:var(--muted-foreground)">${v}K</text>`;
+      }
+      growthData.years.forEach((lbl, i) => { html += `<text x="${xPos(i)}" y="${H - 12}" text-anchor="middle" font-size="12" style="fill:var(--muted-foreground)">${lbl}</text>`; });
+      const shown = growthData.curves.filter(c => state.activeCurves.has(c.id));
+      shown.forEach(c => {
+        html += `<polyline fill="none" style="stroke:${c.color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${c.vals.map((v, i) => `${xPos(i)},${yPos(v + off)}`).join(' ')}" />`;
+        c.vals.forEach((v, i) => {
+          const val = v + off;
+          html += `<circle cx="${xPos(i)}" cy="${yPos(val)}" r="4.5" style="fill:var(--card);stroke:${c.color}" stroke-width="2.2" />`;
+          if (i === c.vals.length - 1) html += `<text x="${xPos(i) + 8}" y="${yPos(val) + 4}" font-size="12" font-weight="700" style="fill:var(--foreground)">${val}K</text>`;
+        });
+      });
+      growthData.years.forEach((_, i) => {
+        const colW = plotW / (growthData.years.length - 1);
+        html += `<rect x="${xPos(i) - colW/2}" y="${padT}" width="${colW}" height="${plotH}" fill="transparent" data-idx="${i}" class="g-col" style="cursor:crosshair" />`;
+      });
+      svg.innerHTML = html;
+      svg.querySelectorAll('.g-col').forEach(el => el.addEventListener('mouseenter', e => {
+        const idx = Number(e.target.dataset.idx);
+        tip.innerHTML = `<div class="font-semibold border-b border-[var(--border)] pb-1 mb-1">${growthData.years[idx]}</div>` + shown.map(c => `<div class="flex justify-between gap-4"><span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${c.color}"></span>${c.name}</span><strong class="tabular-nums">${c.vals[idx] + off}K</strong></div>`).join('');
+        tip.style.opacity = '1';
+      }));
+      svg.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+    }
+
+    // STEP 06: 4 CONCRETE NON-THEORETICAL PROPOSALS
+    const proposals = [
+      {
+        id: 'p1', num: '提案 01', color: 'var(--chart-1)',
+        title: '系統鋁模 × BIM 自動配模編號出圖',
+        targetCause: '根因 1 (模板師傅均齡 >55 歲) ＋ 根因 4 (傳統木模學徒期 1–2 年)',
+        proof: '台灣大型營造實測：鋁模取代木模可減省現場模板人力約 30%、單層周轉由 8 天縮至 4 天，新手訓練數週即可依編號拼裝。',
+        weapon: '升級你現有的「混凝土模板自動計算與模板生成外掛 (C# / pyRevit)」，加入標準鋁模寬度模數切分、自動寫入面板 QR/分區編號參數，並一鍵導出配模圖紙與料單。',
+        roadmap: [
+          'Day 1–14：挑 1 個標準層（如社宅）跑自動生成，與工務手算核量對帳誤差 < 2%。',
+          'Day 15–45：導入鋁模廠標準板尺寸表，將異形柱樑收邊自動歸類為「補板清單」。',
+          'Day 46–90：自動批次導出帶面板編號之分區組裝圖，直接交付工地工班按圖拼裝。'
+        ],
+        pitfall: '避坑防雷：中小基地異形構件多、不可能 100% 全鋁模；外掛必須內建「標準面配鋁模＋異形收邊轉木模補板」混合規則，才不會被現場師傅打槍。'
+      },
+      {
+        id: 'p2', num: '提案 02', color: 'var(--chart-3)',
+        title: '算量防呆與排磚直出（消滅重工）',
+        targetCause: '根因 3 (白領招募 4 個月) ＋ 根因 5 (手算扣減與排磚反覆返工過勞)',
+        proof: '直接對應你現有工具實績：磁磚排磚出圖省時 60–75%、模板算量提速 70%+、Auto Join 將數小時人工壓縮至數分鐘，避免泥作敲除重貼浪費奇缺師傅。',
+        weapon: '把你既有的「Auto Join 外掛 ＋ 磁磚計畫生成出圖 ＋ 工程管理工具」打包成公司內部一鍵工具列（Ribbon），設為發包估價與出圖前的強制 QA 關卡。',
+        roadmap: [
+          'Day 1–14：在 1 棟案場實測「傳統人工 vs. 你的工具列」耗時，做 1 頁 ROI 數據報告給主管。',
+          'Day 15–45：讓估價與繪圖團隊 3–5 人實際試用，蒐集操作痛點並封裝成一鍵介面。',
+          'Day 46–90：納入公司標準出圖前 QA SOP，發包前自動產出無重疊誤差之混凝土與磁磚採購表。'
+        ],
+        pitfall: '避坑防雷：工地泥作常依現場牆面誤差微調起貼線；排磚外掛一定要讓工務 3 秒內改「起貼基準點」立即重出圖，絕不能把基準寫死。'
+      },
+      {
+        id: 'p3', num: '提案 03', color: 'var(--chart-2)',
+        title: '預鑄／帷幕參數族群庫（移回工廠）',
+        targetCause: '根因 2 (高空外牆職災佔死亡 50%) ＋ 根因 1 (傳統現場工班腰斬)',
+        proof: '內政部雙聯盟與台灣實測：BIM＋預鑄／模組化目標降低現場人力 40%、縮工期 30%；預鑄結構每層快 7 天、最高省現場人力 30–50%。',
+        weapon: '發揮你「3 年接案經驗＋商辦帷幕牆／參數化族元件」專長，建立輕量化、帶加工編號與埋件防呆約束的標準帷幕／預鑄外牆／整體衛浴 (BUB) 族群庫。',
+        roadmap: [
+          'Day 1–30：盤點公司案場最常重複的 10 類帷幕／預鑄構件，建立參數防呆族群庫。',
+          'Day 31–60：對接加工廠 CAD 詳圖完成「名義尺寸 vs. 實測外包」雙重公差驗證。',
+          'Day 61–90：讓模型自動匯出工廠加工料單與現場吊裝編號順序表，減少高空濕式作業。'
+        ],
+        pitfall: '避坑防雷：千萬別把螺絲五金全部精細建模塞進大案場（檔案必爆）；嚴格落實「外包輪廓與埋件精準、內部細碎腔體簡化」的輕量化製程。'
+      },
+      {
+        id: 'p4', num: '提案 04', color: 'var(--chart-5)',
+        title: '本機工地數據反饋管線（零雲端資安）',
+        targetCause: '根因 5 (LINE/紙本孤島與請款對帳) ＋ 60% 企業資安顧慮 (Autodesk 2026)',
+        proof: '台灣領先營造導入數據中台與決策輔助驗證可降專案總成本約 5%；中興工程以 RAG＋BIM 自動產出監造查驗表大幅減輕工地文書。',
+        weapon: '結合你「願深入工地收集實務參數」的定位，在自研「工程管理工具」擴充「Excel 現場進度表 ⇄ Revit 共享參數本機雙向同步」，完全不上公有雲確保合約與單價不外洩。',
+        roadmap: [
+          'Day 1–30：實際跟工地主任跑現場，盤點最耗時的 5 項重複請款核量與澆置日報欄位。',
+          'Day 31–60：開發本機工具：工地只需填極簡 Excel／表單，後端一鍵回寫 Revit 樓層分區進度並自動上色檢核。',
+          'Day 61–90：實際跑完 1 期包商估驗請款核量，產出帶 3D 模型截圖佐證的對帳清冊。'
+        ],
+        pitfall: '避坑防雷：絕對不要逼工地主任或包商去開 Revit！現場端只給最無痛的 Excel / 表單，所有複雜參數同步與報表輸出全部留在後端由你的工具吸收。'
+      }
+    ];
+
+    function renderProposals() {
+      document.getElementById('proposal-grid').innerHTML = proposals.map(p => `
+        <button data-pid="${p.id}" data-selected="${state.selectedProposal === p.id}" type="button" class="sel-card bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 text-left space-y-1">
+          <span class="px-2 py-0.5 rounded text-xs font-bold text-[var(--primary-foreground)] inline-block" style="background:${p.color}">${p.num}</span>
+          <div class="text-xs font-bold leading-snug pt-0.5">${p.title}</div>
+          <div class="text-xs text-[var(--muted-foreground)] line-clamp-2">${p.targetCause}</div>
+        </button>`).join('');
+      document.querySelectorAll('#proposal-grid button').forEach(b => b.addEventListener('click', () => { state.selectedProposal = b.dataset.pid; renderProposals(); }));
+
+      const cur = proposals.find(p => p.id === state.selectedProposal);
+      document.getElementById('proposal-detail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded text-xs font-bold text-[var(--primary-foreground)]" style="background:${cur.color}">${cur.num}</span>
+            <h3 class="text-sm sm:text-base font-bold">${cur.title}</h3>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-[var(--accent)] font-semibold">直擊：${cur.targetCause}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+            <div class="font-bold" style="color:var(--chart-3)">① 產業實測數據佐證（不是空喊）</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${cur.proof}</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+            <div class="font-bold" style="color:var(--chart-1)">② 你現有技術武器怎麼直接落地</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${cur.weapon}</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
+          <div class="font-bold">③ 90 天可驗收執行路線圖（面試直接講這三步）</div>
+          <ul class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+            ${cur.roadmap.map(r => `<li>${r}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="p-3 rounded-lg border border-[var(--border)] text-xs" style="background:color-mix(in srgb, var(--warning) 10%, var(--card))">
+          <strong style="color:var(--warning)">⚠ ${cur.pitfall}</strong>
+        </div>`;
+    }
+
+    function renderAllDonuts() {
+      renderDonut('donut-rics', 'info-rics', '79%', 'L0–L2為主', [
+        { pct: 45, color: 'var(--chart-4)', title: '45% 尚未落地 (L0)', desc: '仍在傳統 CAD/紙本與觀望階段。' },
+        { pct: 34, color: 'var(--chart-2)', title: '34% 早期試點 (L1–L2)', desc: '多為文書處理或少數人試用生成式 AI。' },
+        { pct: 12, color: 'var(--chart-1)', title: '12% 特定流程常態 (L3)', desc: '你的 Revit API 自動算量與出圖外掛即屬此高價值層級。' },
+        { pct: 9, color: 'var(--chart-3)', title: '9% 整合中 / <1% 全規模', desc: '全公司級 L4–L5 落地極為稀缺。' }
+      ]);
+      renderDonut('donut-s1', 'info-s1', '73%', '技術工缺口', [
+        { pct: 73, color: 'var(--chart-1)', title: '73% 基層技術工', desc: '3.2–3.9 萬人（模板、鋼筋、泥作），平均年齡破 55 歲。' },
+        { pct: 27, color: 'var(--chart-2)', title: '27% 管理／白領', desc: '受科技廠磁吸，平均對外招募週期拉長至約 4 個月。' }
+      ]);
+      renderDonut('donut-s2', 'info-s2', '92.7%', '中小營造', [
+        { pct: 92.7, color: 'var(--chart-3)', title: '92.7% 中小營造廠', desc: '規模受限分不到足額移工，急需自動化工具與參數族群外包。' },
+        { pct: 7.3, color: 'var(--chart-5)', title: '7.3% 大型企業', desc: '1.5 萬核配名額相較 4.6–5.3 萬總缺口仍杯水車薪。' }
+      ]);
+    }
+
+    // STEP 07: 3-PHASE FOUNDER GTM ROADMAP
+    const gtmPhases = [
+      {
+        id: 'ph1', badge: '第一階段｜1–3 個月', tag: '快錢切入', color: 'var(--chart-3)',
+        target: '專業分包商／材料廠（鋼筋加工廠、鋁模廠）',
+        product: 'AI 鋼筋下料最佳化引擎（SaaS 或 API 外掛）',
+        tech: '不需複雜 3D 模型！直接讀取鋼筋廠現有 Excel / CSV 料單，運用一維下料最佳化演算法（1D Cutting Stock Problem，如 Python OR-Tools / ILP），結合定尺長度（12m / 14m）與搭接規範，輸出餘料管理與裁切排程。',
+        impact: '將傳統 3%～5% 鋼筋損耗率壓低至 1% 以內，直接為加工廠省下巨額材料廢料損失。',
+        biz: '月費訂閱制 ＋ 節省鋼筋噸數分潤（直接綁定客戶看得見的現金收益）。',
+        kpiBar: { before: '傳統經驗撿料損耗 3%–5%', after: '演算法最佳化目標 < 1%', beforeW: 85, afterW: 20 }
+      },
+      {
+        id: 'ph2', badge: '第二階段｜4–9 個月', tag: '高客單價', color: 'var(--chart-1)',
+        target: '營造廠（總包端）',
+        product: '2D CAD 自動識圖轉 BIM 算量 ＋ 變更比對（Diff）系統',
+        tech: '以 Python（ezdxf）搭配 LLM / VLM 解析建築師 2D AutoCAD 圖檔與配筋表，透過 Revit API 或 IfcOpenShell 自動生成輕量化 BIM 模型加速算量；打造類 Git 的「圖面版本差異比對（Diff）」，自動抓出業主改圖處。',
+        impact: '解決 1–2 週極短投標期報錯價風險，並自動產出「追加減金額對照表」，防止現場工程師沒時間重算而漏請追加款。',
+        biz: '投標急件專案收費、年度企業授權、追加減成功追回金額抽成。',
+        kpiBar: { before: '傳統 1–2 週投標來不及建完整 BIM', after: '輕量模型快算 ＋ 改圖自動 Diff 追款', beforeW: 90, afterW: 32 }
+      },
+      {
+        id: 'ph3', badge: '第三階段｜9 個月後', tag: '高壁壘', color: 'var(--chart-5)',
+        target: '建設公司（業主端）',
+        product: '價值工程（VE）模數優化 ＋ 早期造價估算平台',
+        tech: '在初步設計階段模擬微調樑柱尺寸與樓高，最大化鋁模與預鑄構件的重複使用率（通用率）；整合第一、二階段累積的真實歷史算量與單價數據，訓練早期快速造價預測模型。',
+        impact: '從源頭幫業主壓低全案開模、預鑄與結構營造成本，將單點工具升級為難以替代的數據決策壁壘。',
+        biz: '高單價專案顧問費（按建案總造價比例抽成）。',
+        kpiBar: { before: '初設階段缺乏實務構件通用率模擬', after: '數據驅動 VE 最佳化 ＋ 早期精準估價', beforeW: 80, afterW: 25 }
+      }
+    ];
+
+    function renderGTM() {
+      document.getElementById('gtm-grid').innerHTML = gtmPhases.map(ph => `
+        <button data-ph="${ph.id}" data-selected="${state.selectedPhase === ph.id}" type="button" class="sel-card bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 text-left space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded text-xs font-bold text-[var(--primary-foreground)]" style="background:${ph.color}">${ph.badge}</span>
+            <span class="text-xs font-bold" style="color:${ph.color}">${ph.tag}</span>
+          </div>
+          <div class="text-xs font-bold leading-snug">${ph.product}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">目標客群：${ph.target}</div>
+        </button>`).join('');
+      document.querySelectorAll('#gtm-grid button').forEach(b => b.addEventListener('click', () => { state.selectedPhase = b.dataset.ph; renderGTM(); }));
+
+      const cur = gtmPhases.find(p => p.id === state.selectedPhase);
+      document.getElementById('gtm-detail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded text-xs font-bold text-[var(--primary-foreground)]" style="background:${cur.color}">${cur.badge}｜${cur.tag}</span>
+            <h3 class="text-sm sm:text-base font-bold">${cur.product}</h3>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-[var(--accent)] font-semibold">目標：${cur.target}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+            <div class="font-bold" style="color:var(--chart-1)">① 技術核心架構</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${cur.tech}</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+            <div class="font-bold" style="color:var(--chart-3)">② 實質降本增效價值</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${cur.impact}</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+            <div class="font-bold" style="color:var(--chart-2)">③ 商業變現模式</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${cur.biz}</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
+          <div class="font-bold">④ 導入前後關鍵改善對比</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <div class="text-[var(--muted-foreground)]">導入前：${cur.kpiBar.before}</div>
+              <div class="h-2.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div class="h-full rounded-full" style="width:${cur.kpiBar.beforeW}%;background:var(--chart-4);"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="font-semibold" style="color:${cur.color}">導入後：${cur.kpiBar.after}</div>
+              <div class="h-2.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden"><div class="h-full rounded-full" style="width:${cur.kpiBar.afterW}%;background:${cur.color};"></div></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // STEP NAVIGATION (01 -> 07)
+    function goStep(n) {
+      state.step = Math.max(1, Math.min(8, n));
+      document.querySelectorAll('.step-pill').forEach(p => {
+        const on = Number(p.dataset.step) === state.step;
+        p.dataset.active = on ? 'true' : 'false';
+        p.classList.toggle('text-[var(--muted-foreground)]', !on);
+      });
+      for (let i = 1; i <= 8; i++) {
+        document.getElementById(`step-${i}`).classList.toggle('hidden', i !== state.step);
+      }
+      document.getElementById('step-indicator').textContent = `閱讀進度：第 0${state.step} / 08 步`;
+      document.getElementById('btn-prev').disabled = state.step === 1;
+      document.getElementById('btn-next').disabled = state.step === 8;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.step-pill').forEach(p => p.addEventListener('click', () => goStep(Number(p.dataset.step))));
+    document.getElementById('btn-prev').addEventListener('click', () => goStep(state.step - 1));
+    document.getElementById('btn-next').addEventListener('click', () => goStep(state.step + 1));
+
+    const bindGroup = (sel, key, cb) => {
+      document.querySelectorAll(sel).forEach(btn => {
+        btn.addEventListener('click', () => {
+          state[key] = Object.values(btn.dataset)[0];
+          document.querySelectorAll(sel).forEach(b => {
+            const on = b === btn;
+            b.classList.toggle('btn-active', on);
+            b.classList.toggle('text-[var(--muted-foreground)]', !on);
+          });
+          cb();
+        });
+      });
+    };
+    bindGroup('.tier-btn', 'sourceTier', renderSources);
+    bindGroup('.ind-btn', 'indView', renderSubsectorArea);
+    bindGroup('.case-btn', 'caseType', renderCases);
+    bindGroup('.cat-btn', 'cat', renderSalary);
+    bindGroup('.salview-btn', 'salView', () => {
+      document.getElementById('sub-sal-bars').classList.toggle('hidden', state.salView !== 'bars');
+      document.getElementById('sub-sal-line').classList.toggle('hidden', state.salView !== 'line');
+    });
+
+    const setPair = (onId, offId, fn) => {
+      document.getElementById(onId).addEventListener('click', () => {
+        document.getElementById(onId).classList.add('btn-active');
+        document.getElementById(onId).classList.remove('text-[var(--muted-foreground)]');
+        document.getElementById(offId).classList.remove('btn-active');
+        document.getElementById(offId).classList.add('text-[var(--muted-foreground)]');
+        fn();
+        renderSalary();
+        renderGrowth();
+      });
+    };
+    setPair('reg-ty', 'reg-tp', () => state.region = 'ty');
+    setPair('reg-tp', 'reg-ty', () => state.region = 'tp');
+    setPair('metric-mo', 'metric-yr', () => state.metric = 'mo');
+    setPair('metric-yr', 'metric-mo', () => state.metric = 'yr');
+
+    // INIT
+    renderSources();
+    renderLevels();
+    renderSubsectorArea();
+    renderCases();
+    renderSalary();
+    renderGrowth();
+    renderProposals();
+    renderGTM();
+    renderAllDonuts();
+    goStep(8);
+
+    // =========================================================================
+    // THEME TOGGLE (Standalone Light / Dark Persistence)
+    // =========================================================================
+    const themeBtn = document.getElementById('btn-theme');
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      themeBtn.textContent = isDark ? '淺色模式' : '深色模式';
+      try { localStorage.setItem('aec_dash_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+      renderAllDonuts();
+      renderGrowth();
+      if (sheetState.headers.length) renderSheetCharts();
+    }
+    const savedTheme = (() => { try { return localStorage.getItem('aec_dash_theme'); } catch (_) { return null; } })();
+    if (savedTheme === 'dark') applyTheme(true);
+    themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+
+    // =========================================================================
+    // STEP 08: LIVE GOOGLE SHEETS ENGINE (GViz JSONP + Snapshot Fallback)
+    // =========================================================================
+    const SHEET_ID = '1Igs2UoBWAb6e7dUcCNCC-mAuO2Qo1XLaGWYP15ZXDe8';
+    const SHEET_GID = '1098416256';
+    const CHART_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-4)'];
+
+    const sheetState = {
+      headers: [],
+      rows: [],
+      filtered: [],
+      sortCol: '',
+      sortAsc: true,
+      groupCol: '',
+      mode: 'loading',
+      updatedAt: ''
+    };
+
+    function parseNum(v) {
+      if (v === null || v === undefined) return NaN;
+      const cleaned = String(v).replace(/[,，%％$NT\s]/g, '');
+      if (!cleaned) return NaN;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function detectColumns(headers, rows) {
+      const numericCols = [];
+      const categoryCols = [];
+      headers.forEach(h => {
+        const vals = rows.map(r => r[h]).filter(v => v !== '' && v !== null && v !== undefined);
+        if (!vals.length) return;
+        const numCount = vals.filter(v => !Number.isNaN(parseNum(v))).length;
+        const uniq = new Set(vals);
+        if (numCount / vals.length >= 0.7) numericCols.push(h);
+        if (uniq.size >= 2 && uniq.size <= Math.max(15, Math.floor(vals.length * 0.6))) categoryCols.push(h);
+      });
+      return { numericCols, categoryCols };
+    }
+
+    function loadLiveViaJSONP() {
+      return new Promise((resolve, reject) => {
+        const cbName = '__gvizCb_' + Date.now();
+        const timer = setTimeout(() => { cleanup(); reject(new Error('連線逾時或試算表尚未設為公開檢視')); }, 7000);
+        const script = document.createElement('script');
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) {}
+        }
+        window[cbName] = (resp) => {
+          cleanup();
+          if (!resp || resp.status === 'error' || !resp.table) {
+            reject(new Error('Google Sheets 回傳錯誤或權限不足'));
+            return;
+          }
+          const cols = resp.table.cols.map((c, idx) => (c.label || c.id || `欄位${idx + 1}`).trim());
+          const rows = (resp.table.rows || []).map(r => {
+            const obj = {};
+            cols.forEach((h, i) => {
+              const cell = r.c && r.c[i];
+              obj[h] = cell ? String(cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== undefined && cell.v !== null ? cell.v : '')).trim() : '';
+            });
+            return obj;
+          }).filter(obj => Object.values(obj).some(v => v !== ''));
+          resolve({ headers: cols, rows });
+        };
+        script.onerror = () => { cleanup(); reject(new Error('無法載入試算表（請確認是否已開啟公開檢視）')); };
+        script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&gid=${SHEET_GID}&_ts=${Date.now()}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadSnapshotFallback() {
+      const resp = await fetch('./data/sheet_snapshot.json?_ts=' + Date.now());
+      if (!resp.ok) throw new Error('無法讀取備援快照');
+      return await resp.json();
+    }
+
+    async function syncGoogleSheet() {
+      const statusEl = document.getElementById('sheet-status-text');
+      const badgeEl = document.getElementById('sheet-mode-badge');
+      const bannerEl = document.getElementById('sheet-permission-banner');
+      statusEl.textContent = '正在向 Google 雲端即時拉取最新試算表資料...';
+      badgeEl.textContent = '同步中...';
+      try {
+        const live = await loadLiveViaJSONP();
+        sheetState.headers = live.headers;
+        sheetState.rows = live.rows;
+        sheetState.mode = 'live';
+        sheetState.updatedAt = new Date().toLocaleString('zh-TW', { hour12: false });
+        bannerEl.classList.add('hidden');
+        badgeEl.textContent = '● 即時雲端連線（Live）';
+        badgeEl.style.color = 'var(--success)';
+        statusEl.textContent = `即時同步成功！共 ${live.rows.length} 筆資料、${live.headers.length} 個欄位｜最後抓取：${sheetState.updatedAt}`;
+        initSheetUI();
+      } catch (liveErr) {
+        try {
+          const snap = await loadSnapshotFallback();
+          sheetState.headers = snap.headers || [];
+          sheetState.rows = snap.rows || [];
+          sheetState.updatedAt = snap.updated_at || '';
+          if (sheetState.rows.length > 0) {
+            sheetState.mode = 'snapshot';
+            bannerEl.classList.add('hidden');
+            badgeEl.textContent = '● 雲端每日快照模式';
+            badgeEl.style.color = 'var(--chart-1)';
+            statusEl.textContent = `已載入雲端備援快照（${snap.updated_at}），共 ${sheetState.rows.length} 筆資料。`;
+          } else {
+            sheetState.mode = 'pending';
+            bannerEl.classList.remove('hidden');
+            badgeEl.textContent = '⚠ 等待開啟試算表檢視權限';
+            badgeEl.style.color = 'var(--warning)';
+            statusEl.textContent = snap.message || liveErr.message;
+          }
+          initSheetUI();
+        } catch (snapErr) {
+          sheetState.mode = 'pending';
+          bannerEl.classList.remove('hidden');
+          badgeEl.textContent = '⚠ 尚未取得試算表權限';
+          badgeEl.style.color = 'var(--warning)';
+          statusEl.textContent = liveErr.message;
+          initSheetUI();
+        }
+      }
+    }
+
+    function initSheetUI() {
+      const { numericCols, categoryCols } = detectColumns(sheetState.headers, sheetState.rows);
+      // KPIs
+      const kpiBox = document.getElementById('sheet-kpis');
+      const kpis = [
+        { label: '試算表總筆數', val: sheetState.rows.length.toLocaleString() + ' 筆', sub: sheetState.mode === 'live' ? '直接來自 Google 即時資料' : '等待開啟權限／快照備援' },
+        { label: '偵測欄位總數', val: sheetState.headers.length + ' 欄', sub: `數值欄 ${numericCols.length}｜分類欄 ${categoryCols.length}` },
+        { label: '每日自動更新時間', val: '08:00 / 08:15', sub: '開頁即時抓 ＋ GitHub 每日快照' },
+        { label: '最後同步狀態', val: sheetState.mode === 'live' ? '即時最新' : (sheetState.mode === 'snapshot' ? '快照備援' : '待開啟權限'), sub: sheetState.updatedAt || '尚未取得資料' }
+      ];
+      kpiBox.innerHTML = kpis.map(k => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-0.5">
+          <div class="text-xs text-[var(--muted-foreground)]">${k.label}</div>
+          <div class="text-lg font-bold tabular-nums">${k.val}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${k.sub}</div>
+        </div>`).join('');
+
+      // Populate filter & group dropdowns
+      const groupSel = document.getElementById('sheet-group-col');
+      const fColSel = document.getElementById('sheet-filter-col');
+      const chartZone = document.getElementById('sheet-charts-zone');
+      if (sheetState.rows.length > 0 && sheetState.headers.length > 0) {
+        chartZone.classList.remove('hidden');
+        const groupOptions = categoryCols.length ? categoryCols : sheetState.headers.slice(0, 5);
+        sheetState.groupCol = groupOptions[0] || '';
+        groupSel.innerHTML = groupOptions.map(c => `<option value="${c}">${c}</option>`).join('');
+        fColSel.innerHTML = '<option value="">篩選欄位：全部</option>' + sheetState.headers.map(c => `<option value="${c}">${c}</option>`).join('');
+        renderSheetCharts();
+      } else {
+        chartZone.classList.add('hidden');
+      }
+      applySheetFilterAndRender();
+    }
+
+    function renderSheetCharts() {
+      const { numericCols } = detectColumns(sheetState.headers, sheetState.rows);
+      const col = sheetState.groupCol;
+      if (col) {
+        const counts = {};
+        sheetState.rows.forEach(r => { const k = r[col] || '(空白)'; counts[k] = (counts[k] || 0) + 1; });
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const top = sorted.slice(0, 5);
+        const otherSum = sorted.slice(5).reduce((acc, x) => acc + x[1], 0);
+        if (otherSum > 0) top.push(['其他項目', otherSum]);
+        const total = sheetState.rows.length || 1;
+        const segs = top.map(([name, cnt], idx) => ({
+          pct: (cnt / total) * 100,
+          color: CHART_COLORS[idx % CHART_COLORS.length],
+          title: name,
+          desc: `共 ${cnt} 筆，佔全部資料 ${((cnt / total) * 100).toFixed(1)}%`
+        }));
+        renderDonut('donut-sheet', 'info-sheet-donut', String(total), '總筆數', segs);
+        document.getElementById('sheet-donut-legend').innerHTML = segs.map(s => `
+          <div class="flex items-center justify-between gap-2">
+            <span class="flex items-center gap-1.5 min-w-0 truncate"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${s.color}"></span><span class="truncate">${s.title}</span></span>
+            <span class="font-bold tabular-nums shrink-0">${s.pct.toFixed(1)}%</span>
+          </div>`).join('');
+      }
+
+      const numBox = document.getElementById('sheet-num-stats');
+      if (!numericCols.length) {
+        numBox.innerHTML = '<div class="col-span-2 p-3 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">目前資料表主要為文字／日期紀錄欄位，暫無純數值統計欄；你仍可直接於下方搜尋、篩選與排序。</div>';
+      } else {
+        numBox.innerHTML = numericCols.slice(0, 6).map(h => {
+          const vals = sheetState.rows.map(r => parseNum(r[h])).filter(n => !Number.isNaN(n));
+          const sum = vals.reduce((a, b) => a + b, 0);
+          const avg = sum / (vals.length || 1);
+          const max = Math.max(...vals), min = Math.min(...vals);
+          return `<div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+            <div class="font-bold truncate">${h}</div>
+            <div class="flex justify-between text-[var(--muted-foreground)]"><span>平均：<strong class="text-[var(--foreground)] tabular-nums">${avg.toLocaleString(undefined, {maximumFractionDigits: 1})}</strong></span><span>總計：<strong class="text-[var(--foreground)] tabular-nums">${sum.toLocaleString(undefined, {maximumFractionDigits: 1})}</strong></span></div>
+            <div class="text-[var(--muted-foreground)] tabular-nums">區間：${min.toLocaleString()} ～ ${max.toLocaleString()}</div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function applySheetFilterAndRender() {
+      const q = (document.getElementById('sheet-search').value || '').trim().toLowerCase();
+      const fCol = document.getElementById('sheet-filter-col').value;
+      const fVal = document.getElementById('sheet-filter-val').value;
+      let rows = sheetState.rows.filter(r => {
+        if (fCol && fVal && String(r[fCol] || '') !== fVal) return false;
+        if (q && !Object.values(r).some(v => String(v || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+      if (sheetState.sortCol) {
+        const sc = sheetState.sortCol, asc = sheetState.sortAsc ? 1 : -1;
+        rows = rows.slice().sort((a, b) => {
+          const na = parseNum(a[sc]), nb = parseNum(b[sc]);
+          if (!Number.isNaN(na) && !Number.isNaN(nb)) return (na - nb) * asc;
+          return String(a[sc] || '').localeCompare(String(b[sc] || ''), 'zh-Hant') * asc;
+        });
+      }
+      sheetState.filtered = rows;
+
+      const thead = document.getElementById('sheet-thead');
+      const tbody = document.getElementById('sheet-tbody');
+      if (!sheetState.headers.length) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="p-6 text-center text-[var(--muted-foreground)]">尚未載入試算表資料（開啟 Google 試算表「知道連結可檢視」後按右上角「立即同步最新資料」即可顯示）。</td></tr>';
+        document.getElementById('sheet-count-info').textContent = '顯示 0 筆';
+        return;
+      }
+
+      thead.innerHTML = '<tr>' + sheetState.headers.map(h => {
+        const mark = sheetState.sortCol === h ? (sheetState.sortAsc ? ' ▲' : ' ▼') : '';
+        return `<th data-col="${h}" class="sheet-th py-2 px-3 text-left font-semibold cursor-pointer whitespace-nowrap select-none">${h}${mark}</th>`;
+      }).join('') + '</tr>';
+
+      thead.querySelectorAll('.sheet-th').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.dataset.col;
+          if (sheetState.sortCol === col) sheetState.sortAsc = !sheetState.sortAsc;
+          else { sheetState.sortCol = col; sheetState.sortAsc = true; }
+          applySheetFilterAndRender();
+        });
+      });
+
+      const shown = rows.slice(0, 200);
+      tbody.innerHTML = shown.length ? shown.map(r => '<tr>' + sheetState.headers.map(h => {
+        const val = r[h] || '';
+        const cellHtml = /^https?:\/\//i.test(val) ? `<a href="${val}" target="_blank" rel="noopener" class="underline" style="color:var(--chart-1)">開啟連結</a>` : val.replace(/</g, '&lt;');
+        return `<td class="py-2 px-3 whitespace-nowrap max-w-[280px] truncate" title="${val.replace(/"/g, '&quot;')}">${cellHtml}</td>`;
+      }).join('') + '</tr>').join('') : '<tr><td colspan="99" class="p-5 text-center text-[var(--muted-foreground)]">查無符合篩選條件的資料。</td></tr>';
+
+      document.getElementById('sheet-count-info').textContent = `符合 ${rows.length} 筆（總計 ${sheetState.rows.length} 筆${rows.length > 200 ? '，表格顯示前 200 筆，可匯出 CSV 看全部' : ''}）`;
+    }
+
+    document.getElementById('btn-sync-now').addEventListener('click', syncGoogleSheet);
+    document.getElementById('sheet-search').addEventListener('input', applySheetFilterAndRender);
+    document.getElementById('sheet-group-col').addEventListener('change', e => { sheetState.groupCol = e.target.value; renderSheetCharts(); });
+    document.getElementById('sheet-filter-col').addEventListener('change', e => {
+      const col = e.target.value;
+      const valSel = document.getElementById('sheet-filter-val');
+      if (!col) { valSel.innerHTML = '<option value="">全部值</option>'; }
+      else {
+        const uniq = Array.from(new Set(sheetState.rows.map(r => r[col] || ''))).sort();
+        valSel.innerHTML = '<option value="">全部值</option>' + uniq.slice(0, 100).map(v => `<option value="${v.replace(/"/g, '&quot;')}">${v || '(空白)'}</option>`).join('');
+      }
+      applySheetFilterAndRender();
+    });
+    document.getElementById('sheet-filter-val').addEventListener('change', applySheetFilterAndRender);
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (!sheetState.headers.length) return;
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [sheetState.headers.map(esc).join(','), ...sheetState.filtered.map(r => sheetState.headers.map(h => esc(r[h])).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `每日試算表篩選匯出_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+
+    // Kick off live sync immediately
+    syncGoogleSheet();
+
+    window.addEventListener('themechange', () => { renderAllDonuts(); renderGrowth(); });
+  </script>
+</body>
+</html>
