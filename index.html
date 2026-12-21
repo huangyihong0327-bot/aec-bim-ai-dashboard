@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台灣土木・營造・BIM × AI 獨立戰略儀表板（每日試算表即時同步）</title>
+  <title>台灣土木・營造・BIM × AI 獨立戰略儀表板（6分頁試算表即時同步）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -95,9 +95,9 @@
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="space-y-0.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="px-2 py-0.5 rounded font-semibold bg-[var(--accent)] border border-[var(--border)]">獨立雲端版｜電腦免開機自動更新</span>
-            <span class="text-[var(--success)] font-medium">● 每日 08:15 GitHub 雲端同步 ＋ 開頁即時更新試算表</span>
-            <span class="text-[var(--muted-foreground)]">基準期：2026-12-20 (W51)</span>
+            <span class="px-2 py-0.5 rounded font-semibold bg-[var(--accent)] border border-[var(--border)]">獨立雲端版｜電腦免開機即時更新</span>
+            <span class="text-[var(--success)] font-medium">● 6 分頁試算表開頁即時同步 ＋ 每日備份快照</span>
+            <span class="text-[var(--muted-foreground)]">基準期：2026-12-21 (W52)</span>
           </div>
           <h1 class="text-lg sm:text-xl font-bold tracking-tight">台灣土木・營造・BIM × AI 深度分級、缺工根因與落地解方儀表板</h1>
         </div>
@@ -146,7 +146,7 @@
         </button>
         <button data-step="8" data-active="true" type="button" class="step-pill flex items-center gap-1.5 p-2 rounded-lg border border-[var(--border)] text-left text-xs">
           <span class="step-num w-6 h-6 rounded-full flex items-center justify-center font-bold shrink-0 bg-[var(--accent)]">08</span>
-          <span class="font-semibold leading-tight">每日試算表<br/><span class="font-normal opacity-80">即時自動同步</span></span>
+          <span class="font-semibold leading-tight">每日試算表<br/><span class="font-normal opacity-80">6分頁即時同步</span></span>
         </button>
       </nav>
     </header>
@@ -516,6 +516,12 @@
             </thead>
             <tbody class="divide-y divide-[var(--border)]">
               <tr>
+                <td class="py-2 pr-3 font-semibold tabular-nums">2026-W52 (12/21)</td>
+                <td class="py-2 pr-3 tabular-nums">AIF 營建指數 26.90｜Ready 9.1%｜核心整合 6.6%</td>
+                <td class="py-2 pr-3 tabular-nums">MIC 營建 36.7%（逾7成委外）｜Bluebeam 94% 擴投</td>
+                <td class="py-2 text-[var(--muted-foreground)]">已串通每日試算表（24家轉型企業、17筆社群、13項商機、12題選題）；63.6% 營建未建培訓、61.8% 影子 AI；104/1111 強調土木+BIM+Dynamo/API 跨界溢價，Autodesk 32% 達初期目標並加速 MCP/AI 代理。</td>
+              </tr>
+              <tr>
                 <td class="py-2 pr-3 font-semibold tabular-nums">2026-W51</td>
                 <td class="py-2 pr-3 tabular-nums">L0 45%｜L1-2 34%｜L3 12%｜L4-5 &lt;1%</td>
                 <td class="py-2 pr-3 tabular-nums">鋁模省人力 30%｜預鑄+BIM 省 30–50%</td>
@@ -613,85 +619,106 @@
 
 
     <!-- =================================================================== -->
-    <!-- STEP 08: LIVE GOOGLE SHEETS DAILY DATA CENTER (AUTO-SCHEMA)         -->
+    <!-- STEP 08: 6-TAB LIVE GOOGLE SHEETS DAILY DATA HUB                    -->
     <!-- =================================================================== -->
     <section id="step-8" class="space-y-4">
-      <!-- Zone 8.1: Teal Sync Status Bar & Controls -->
+      <!-- Zone 8.1: Sync Header & 6 Sheet Sub-Tabs -->
       <div class="zone-teal border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-6)">8.1</span>
             <div>
-              <h2 class="text-base font-bold">每日 Google 試算表即時數據中心（早上 08:00 更新即刻同步）</h2>
-              <p id="sheet-status-text" class="text-xs text-[var(--muted-foreground)]">正在連線 Google 試算表嘗試即時抓取最新資料...</p>
+              <h2 id="sheet-main-title" class="text-base font-bold">台灣建築與土木工程 AI 導入每日追蹤中心（6 分頁即時連動）</h2>
+              <p id="sheet-status-text" class="text-xs text-[var(--muted-foreground)]">正在載入最新試算表快照並與 Google 雲端進行即時同步...</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
-            <span id="sheet-mode-badge" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--card)] border border-[var(--border)]">檢查連線中...</span>
+            <span id="sheet-mode-badge" class="px-2.5 py-1 rounded-md font-semibold bg-[var(--card)] border border-[var(--border)]">同步中...</span>
             <button id="btn-sync-now" type="button" class="btn-active px-3 py-1.5 rounded-lg border font-semibold cursor-pointer">立即同步最新資料</button>
-            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold cursor-pointer">匯出目前篩選 CSV</button>
-            <a href="https://docs.google.com/spreadsheets/d/1Igs2UoBWAb6e7dUcCNCC-mAuO2Qo1XLaGWYP15ZXDe8/edit?gid=1098416256" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold underline">開啟原始試算表</a>
+            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold cursor-pointer">匯出目前分頁 CSV</button>
+            <a href="https://docs.google.com/spreadsheets/d/1Igs2UoBWAb6e7dUcCNCC-mAuO2Qo1XLaGWYP15ZXDe8/edit?gid=0" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold underline">開啟原始試算表</a>
           </div>
         </div>
 
-        <!-- Permission / Setup Notice Banner (Hidden automatically once live data loads) -->
-        <div id="sheet-permission-banner" class="hidden p-3.5 rounded-lg border border-[var(--border)] text-xs space-y-1.5" style="background:color-mix(in srgb, var(--warning) 12%, var(--card))">
-          <div class="font-bold" style="color:var(--warning)">⚠ 尚未讀取到試算表內容：請確認 Google 試算表已開啟「知道連結的任何人皆可檢視」</div>
-          <p class="text-[var(--muted-foreground)]">操作方式：點右上角「開啟原始試算表」→ 右上角「共用」→ 一般存取權改為「知道連結的任何人（檢視者）」→ 回到本頁點擊「立即同步最新資料」，所有 KPI、圓餅圖與明細表會立即自動產生！</p>
+        <!-- 6 Sub-Tab Switcher -->
+        <div id="sheet-subtabs" class="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border)] text-xs">
+          <button data-stab="overview" type="button" class="stab-btn btn-active px-3 py-1.5 rounded-lg border border-[var(--border)] font-semibold cursor-pointer">總覽與核心指標</button>
+          <button data-stab="companies" type="button" class="stab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-semibold cursor-pointer">轉型企業清單</button>
+          <button data-stab="community" type="button" class="stab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-semibold cursor-pointer">社群與論壇聲量</button>
+          <button data-stab="opportunities" type="button" class="stab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-semibold cursor-pointer">罕見服務與3年商機</button>
+          <button data-stab="topics" type="button" class="stab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-semibold cursor-pointer">專題與外掛選題庫</button>
+          <button data-stab="daily_log" type="button" class="stab-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-semibold cursor-pointer">每日更新紀錄</button>
         </div>
-
-        <!-- Dynamic KPI Row -->
-        <div id="sheet-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
-      <!-- Zone 8.2: Auto Visual Charts (Donut + Distribution Bars) -->
-      <div id="sheet-charts-zone" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 zone-blue border border-[var(--border)] rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
+      <!-- SUB-VIEW A: OVERVIEW DASHBOARD (gid=0) -->
+      <div id="sheet-overview-panel" class="space-y-4">
+        <div id="sheet-overview-note" class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]"></div>
+        <div id="sheet-overview-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 zone-blue border border-[var(--border)] rounded-xl p-4 space-y-3">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-1)">8.2</span>
-              <h3 class="text-sm font-bold">分類占比圓餅圖</h3>
+              <h3 class="text-sm font-bold">AIF 2026 台灣各產業 AI 化指數比較（滿分 100）</h3>
             </div>
-            <select id="sheet-group-col" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)]"></select>
+            <div id="sheet-aif-bars" class="space-y-2.5 text-xs"></div>
           </div>
-          <div class="flex flex-col sm:flex-row items-center gap-4">
-            <svg id="donut-sheet" viewBox="0 0 200 200" class="w-40 h-40 shrink-0"></svg>
-            <div id="sheet-donut-legend" class="space-y-1.5 text-xs w-full min-w-0"></div>
+
+          <div class="lg:col-span-5 zone-red border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--error)">8.3</span>
+              <h3 class="text-sm font-bold">台灣營建業 AI 成熟度分布（AIF 2026）</h3>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <svg id="donut-tw-ready" viewBox="0 0 200 200" class="w-40 h-40 shrink-0"></svg>
+              <div class="space-y-2 text-xs w-full">
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-3)"></span><span><strong>9.1%</strong> Ready + Scaling（遠低於 ICT 60.9%）</span></div>
+                <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:var(--chart-4)"></span><span><strong>90.9%</strong> 探索與未知階段（63.6% 未訂培訓）</span></div>
+                <div id="info-tw-ready" class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">滑鼠移至扇區查看詳細差距</div>
+              </div>
+            </div>
           </div>
-          <div id="info-sheet-donut" class="p-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">滑鼠移至圓餅扇區查看該分類詳細筆數與佔比</div>
         </div>
 
-        <div class="lg:col-span-7 zone-amber border border-[var(--border)] rounded-xl p-4 space-y-3">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-2)">8.3</span>
-            <h3 class="text-sm font-bold">數值欄位統計摘要（自動偵測所有數值欄）</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="zone-amber border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-2)">8.4</span>
+              <h3 class="text-sm font-bold">資策會 MIC 導入率、中小企業與最新物價背景</h3>
+            </div>
+            <div id="sheet-mic-list" class="space-y-2 text-xs"></div>
           </div>
-          <div id="sheet-num-stats" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+          <div class="zone-purple border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-5)">8.5</span>
+              <h3 class="text-sm font-bold">台灣企業深度使用、影子 AI 與營建準備度</h3>
+            </div>
+            <div id="sheet-readiness-list" class="space-y-2 text-xs"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Zone 8.3: Interactive Searchable & Sortable Table -->
-      <div class="zone-neutral border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-[var(--accent)]">8.4</span>
-            <h3 class="text-sm sm:text-base font-bold">即時明細資料表（支援搜尋、欄位篩選與點擊標題排序）</h3>
+      <!-- SUB-VIEW B: SEARCHABLE DATA TABLE FOR THE 5 DETAIL TABS -->
+      <div id="sheet-table-panel" class="hidden space-y-4">
+        <div class="zone-neutral border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 id="sheet-tab-heading" class="text-sm sm:text-base font-bold">明細資料表</h3>
+              <p id="sheet-count-info" class="text-xs text-[var(--muted-foreground)]">載入中...</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <input id="sheet-search" type="search" placeholder="輸入關鍵字即時篩選..." class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] w-48 sm:w-56" />
+              <select id="sheet-filter-col" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]"><option value="">篩選欄位：全部</option></select>
+              <select id="sheet-filter-val" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]"><option value="">全部值</option></select>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <input id="sheet-search" type="search" placeholder="輸入關鍵字即時搜尋..." class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] w-48 sm:w-56" />
-            <select id="sheet-filter-col" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]"><option value="">篩選欄位：全部</option></select>
-            <select id="sheet-filter-val" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]"><option value="">全部值</option></select>
+          <div class="overflow-x-auto max-h-[500px] overflow-y-auto border border-[var(--border)] rounded-lg">
+            <table class="w-full text-xs border-collapse">
+              <thead id="sheet-thead" class="sticky top-0 bg-[var(--accent)] z-10"></thead>
+              <tbody id="sheet-tbody" class="divide-y divide-[var(--border)] bg-[var(--card)]"></tbody>
+            </table>
           </div>
-        </div>
-        <div class="overflow-x-auto max-h-[460px] overflow-y-auto border border-[var(--border)] rounded-lg">
-          <table class="w-full text-xs border-collapse">
-            <thead id="sheet-thead" class="sticky top-0 bg-[var(--accent)] z-10"></thead>
-            <tbody id="sheet-tbody" class="divide-y divide-[var(--border)] bg-[var(--card)]"></tbody>
-          </table>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-          <span id="sheet-count-info">顯示 0 筆</span>
-          <span>雲端排程：每天台灣時間 08:15 自動備份快照（GitHub Actions）＋ 網頁開啟自動即時抓取</span>
         </div>
       </div>
     </section>
@@ -707,7 +734,7 @@
 
   <script>
     const state = {
-      step: 8, // Open directly on Step 08 (Live Daily Google Sheet Center)
+      step: 8, // Open directly on Step 08 (6-Tab Live Google Sheet Hub)
       region: 'ty',
       metric: 'mo',
       sourceTier: 'all',
@@ -1219,295 +1246,298 @@
       try { localStorage.setItem('aec_dash_theme', isDark ? 'dark' : 'light'); } catch (_) {}
       renderAllDonuts();
       renderGrowth();
-      if (sheetState.headers.length) renderSheetCharts();
+      renderSheetOverview();
     }
     const savedTheme = (() => { try { return localStorage.getItem('aec_dash_theme'); } catch (_) { return null; } })();
     if (savedTheme === 'dark') applyTheme(true);
     themeBtn.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
 
     // =========================================================================
-    // STEP 08: LIVE GOOGLE SHEETS ENGINE (GViz JSONP + Snapshot Fallback)
+    // STEP 08: 6-TAB LIVE GOOGLE SHEETS ENGINE (Snapshot Instant + GViz Live)
     // =========================================================================
     const SHEET_ID = '1Igs2UoBWAb6e7dUcCNCC-mAuO2Qo1XLaGWYP15ZXDe8';
-    const SHEET_GID = '1098416256';
-    const CHART_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-6)', 'var(--chart-4)'];
+    const LIVE_TABS_META = [
+      { key: 'companies', name: '轉型企業清單', gid: '1', skipTop: 0 },
+      { key: 'community', name: '社群與論壇聲量', gid: '2', skipTop: 0 },
+      { key: 'opportunities', name: '罕見服務與3年商機', gid: '3', skipTop: 0 },
+      { key: 'topics', name: '專題與外掛選題庫', gid: '1129861988', skipTop: 0 },
+      { key: 'daily_log', name: '每日更新紀錄', gid: '4', skipTop: 0 }
+    ];
 
-    const sheetState = {
-      headers: [],
-      rows: [],
+    const hubState = {
+      activeTab: 'overview',
+      overview: null,
+      tabs: {},
       filtered: [],
       sortCol: '',
       sortAsc: true,
-      groupCol: '',
       mode: 'loading',
       updatedAt: ''
     };
 
-    function parseNum(v) {
-      if (v === null || v === undefined) return NaN;
-      const cleaned = String(v).replace(/[,，%％$NT\s]/g, '');
-      if (!cleaned) return NaN;
-      const n = Number(cleaned);
-      return Number.isFinite(n) ? n : NaN;
-    }
-
-    function detectColumns(headers, rows) {
-      const numericCols = [];
-      const categoryCols = [];
-      headers.forEach(h => {
-        const vals = rows.map(r => r[h]).filter(v => v !== '' && v !== null && v !== undefined);
-        if (!vals.length) return;
-        const numCount = vals.filter(v => !Number.isNaN(parseNum(v))).length;
-        const uniq = new Set(vals);
-        if (numCount / vals.length >= 0.7) numericCols.push(h);
-        if (uniq.size >= 2 && uniq.size <= Math.max(15, Math.floor(vals.length * 0.6))) categoryCols.push(h);
-      });
-      return { numericCols, categoryCols };
-    }
-
-    function loadLiveViaJSONP() {
+    function fetchGvizJSONP(gid) {
       return new Promise((resolve, reject) => {
-        const cbName = '__gvizCb_' + Date.now();
-        const timer = setTimeout(() => { cleanup(); reject(new Error('連線逾時或試算表尚未設為公開檢視')); }, 7000);
-        const script = document.createElement('script');
-        function cleanup() {
+        const cb = '__gviz_' + gid + '_' + Math.floor(Math.random() * 1e7);
+        const timer = setTimeout(() => { clean(); reject(new Error('timeout')); }, 8000);
+        const s = document.createElement('script');
+        function clean() {
           clearTimeout(timer);
-          if (script.parentNode) script.parentNode.removeChild(script);
-          try { delete window[cbName]; } catch (_) {}
+          if (s.parentNode) s.parentNode.removeChild(s);
+          try { delete window[cb]; } catch (_) {}
         }
-        window[cbName] = (resp) => {
-          cleanup();
-          if (!resp || resp.status === 'error' || !resp.table) {
-            reject(new Error('Google Sheets 回傳錯誤或權限不足'));
-            return;
-          }
+        window[cb] = (resp) => {
+          clean();
+          if (!resp || resp.status === 'error' || !resp.table) { reject(new Error('bad_resp')); return; }
           const cols = resp.table.cols.map((c, idx) => (c.label || c.id || `欄位${idx + 1}`).trim());
-          const rows = (resp.table.rows || []).map(r => {
-            const obj = {};
-            cols.forEach((h, i) => {
+          const rawRows = (resp.table.rows || []).map(r =>
+            cols.map((_, i) => {
               const cell = r.c && r.c[i];
-              obj[h] = cell ? String(cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== undefined && cell.v !== null ? cell.v : '')).trim() : '';
-            });
-            return obj;
-          }).filter(obj => Object.values(obj).some(v => v !== ''));
-          resolve({ headers: cols, rows });
+              return cell ? String(cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== undefined && cell.v !== null ? cell.v : '')).trim() : '';
+            })
+          ).filter(arr => arr.some(v => v !== ''));
+          resolve({ cols, rawRows });
         };
-        script.onerror = () => { cleanup(); reject(new Error('無法載入試算表（請確認是否已開啟公開檢視）')); };
-        script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&gid=${SHEET_GID}&_ts=${Date.now()}`;
-        document.head.appendChild(script);
+        s.onerror = () => { clean(); reject(new Error('script_err')); };
+        s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&gid=${gid}&_ts=${Date.now()}`;
+        document.head.appendChild(s);
       });
     }
 
-    async function loadSnapshotFallback() {
-      const resp = await fetch('./data/sheet_snapshot.json?_ts=' + Date.now());
-      if (!resp.ok) throw new Error('無法讀取備援快照');
-      return await resp.json();
+    function normalizeLiveTab(name, gid, gviz) {
+      let headers = gviz.cols.slice();
+      let dataRows = gviz.rawRows.slice();
+      // If GViz merged title into col labels or labels are A/B/C, detect real header row
+      if (headers.every(h => /^[A-Z]{1,2}$/.test(h)) && dataRows.length > 0) {
+        // Skip single-cell title banner row if present
+        if (dataRows[0].filter(Boolean).length <= 1 && dataRows.length > 1) {
+          dataRows.shift();
+        }
+        headers = dataRows.shift().map((h, i) => h || `欄位${i + 1}`);
+      } else if (dataRows.length > 0 && dataRows[0][0] === '編號' && dataRows[0][1] === '批次') {
+        headers = dataRows.shift().map((h, i) => h || `欄位${i + 1}`);
+      }
+      // Trim trailing empty columns
+      while (headers.length > 1 && (/^[A-Z]{1,2}$/.test(headers[headers.length - 1]) || headers[headers.length - 1].startsWith('欄位')) && dataRows.every(r => !r[headers.length - 1])) {
+        headers.pop();
+      }
+      const rows = dataRows.map(arr => {
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (arr[i] || '').trim(); });
+        return obj;
+      }).filter(o => Object.values(o).some(Boolean));
+      return { name, gid, headers, rows, count: rows.length };
     }
 
-    async function syncGoogleSheet() {
+    function updateSubtabCounts() {
+      document.querySelectorAll('.stab-btn').forEach(btn => {
+        const key = btn.dataset.stab;
+        if (key === 'overview') return;
+        const t = hubState.tabs[key];
+        if (t) btn.textContent = `${t.name} (${t.count})`;
+      });
+    }
+
+    async function loadAllSheetData() {
       const statusEl = document.getElementById('sheet-status-text');
       const badgeEl = document.getElementById('sheet-mode-badge');
-      const bannerEl = document.getElementById('sheet-permission-banner');
-      statusEl.textContent = '正在向 Google 雲端即時拉取最新試算表資料...';
       badgeEl.textContent = '同步中...';
+      statusEl.textContent = '正在載入快照並向 Google 雲端即時拉取 6 個分頁最新數據...';
+
+      // 1. Instant render from baked snapshot (zero wait!)
       try {
-        const live = await loadLiveViaJSONP();
-        sheetState.headers = live.headers;
-        sheetState.rows = live.rows;
-        sheetState.mode = 'live';
-        sheetState.updatedAt = new Date().toLocaleString('zh-TW', { hour12: false });
-        bannerEl.classList.add('hidden');
-        badgeEl.textContent = '● 即時雲端連線（Live）';
-        badgeEl.style.color = 'var(--success)';
-        statusEl.textContent = `即時同步成功！共 ${live.rows.length} 筆資料、${live.headers.length} 個欄位｜最後抓取：${sheetState.updatedAt}`;
-        initSheetUI();
-      } catch (liveErr) {
-        try {
-          const snap = await loadSnapshotFallback();
-          sheetState.headers = snap.headers || [];
-          sheetState.rows = snap.rows || [];
-          sheetState.updatedAt = snap.updated_at || '';
-          if (sheetState.rows.length > 0) {
-            sheetState.mode = 'snapshot';
-            bannerEl.classList.add('hidden');
-            badgeEl.textContent = '● 雲端每日快照模式';
-            badgeEl.style.color = 'var(--chart-1)';
-            statusEl.textContent = `已載入雲端備援快照（${snap.updated_at}），共 ${sheetState.rows.length} 筆資料。`;
-          } else {
-            sheetState.mode = 'pending';
-            bannerEl.classList.remove('hidden');
-            badgeEl.textContent = '⚠ 等待開啟試算表檢視權限';
-            badgeEl.style.color = 'var(--warning)';
-            statusEl.textContent = snap.message || liveErr.message;
-          }
-          initSheetUI();
-        } catch (snapErr) {
-          sheetState.mode = 'pending';
-          bannerEl.classList.remove('hidden');
-          badgeEl.textContent = '⚠ 尚未取得試算表權限';
-          badgeEl.style.color = 'var(--warning)';
-          statusEl.textContent = liveErr.message;
-          initSheetUI();
+        const snapResp = await fetch('./data/sheet_snapshot.json?_ts=' + Date.now());
+        if (snapResp.ok) {
+          const snap = await snapResp.json();
+          if (snap.overview) hubState.overview = snap.overview;
+          if (snap.tabs) hubState.tabs = Object.assign({}, snap.tabs);
+          hubState.updatedAt = snap.updated_at || '';
+          hubState.mode = 'snapshot';
+          updateSubtabCounts();
+          renderActiveSheetTab();
         }
+      } catch (_) {}
+
+      // 2. Live upgrade via Google GViz JSONP (works 24/7 even when PC is off!)
+      try {
+        const liveResults = await Promise.allSettled(LIVE_TABS_META.map(m => fetchGvizJSONP(m.gid).then(g => ({ m, g }))));
+        let okCount = 0;
+        liveResults.forEach(r => {
+          if (r.status === 'fulfilled') {
+            const { m, g } = r.value;
+            const normalized = normalizeLiveTab(m.name, m.gid, g);
+            if (normalized.rows.length > 0) {
+              hubState.tabs[m.key] = normalized;
+              okCount++;
+            }
+          }
+        });
+        if (okCount > 0) {
+          hubState.mode = 'live';
+          hubState.updatedAt = new Date().toLocaleString('zh-TW', { hour12: false });
+          badgeEl.textContent = '● Google 雲端即時同步（Live）';
+          badgeEl.style.color = 'var(--success)';
+          const totalRec = Object.values(hubState.tabs).reduce((a, t) => a + (t.count || 0), 0);
+          statusEl.textContent = `即時同步完成！已連線 ${okCount} 個明細分頁＋總覽指標（共 ${totalRec} 筆最新資料）｜抓取時間：${hubState.updatedAt}`;
+        } else {
+          badgeEl.textContent = '● 每日快照模式';
+          badgeEl.style.color = 'var(--chart-1)';
+          statusEl.textContent = `已載入雲端快照（更新時間：${hubState.updatedAt}）。`;
+        }
+        updateSubtabCounts();
+        renderActiveSheetTab();
+      } catch (e) {
+        badgeEl.textContent = '● 每日快照模式';
+        statusEl.textContent = `使用最新快照顯示（${hubState.updatedAt}）。`;
       }
     }
 
-    function initSheetUI() {
-      const { numericCols, categoryCols } = detectColumns(sheetState.headers, sheetState.rows);
-      // KPIs
-      const kpiBox = document.getElementById('sheet-kpis');
-      const kpis = [
-        { label: '試算表總筆數', val: sheetState.rows.length.toLocaleString() + ' 筆', sub: sheetState.mode === 'live' ? '直接來自 Google 即時資料' : '等待開啟權限／快照備援' },
-        { label: '偵測欄位總數', val: sheetState.headers.length + ' 欄', sub: `數值欄 ${numericCols.length}｜分類欄 ${categoryCols.length}` },
-        { label: '每日自動更新時間', val: '08:00 / 08:15', sub: '開頁即時抓 ＋ GitHub 每日快照' },
-        { label: '最後同步狀態', val: sheetState.mode === 'live' ? '即時最新' : (sheetState.mode === 'snapshot' ? '快照備援' : '待開啟權限'), sub: sheetState.updatedAt || '尚未取得資料' }
-      ];
-      kpiBox.innerHTML = kpis.map(k => `
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-0.5">
+    function renderSheetOverview() {
+      const ov = hubState.overview;
+      if (!ov) return;
+      if (ov.title) document.getElementById('sheet-main-title').textContent = ov.title;
+      document.getElementById('sheet-overview-note').textContent = ov.note || '';
+
+      const colors = ['var(--error)', 'var(--chart-1)', 'var(--chart-2)', 'var(--chart-5)'];
+      document.getElementById('sheet-overview-kpis').innerHTML = (ov.kpis || []).map((k, i) => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1" style="border-top:3px solid ${colors[i % colors.length]}">
           <div class="text-xs text-[var(--muted-foreground)]">${k.label}</div>
-          <div class="text-lg font-bold tabular-nums">${k.val}</div>
+          <div class="text-2xl font-bold tabular-nums" style="color:${colors[i % colors.length]}">${k.value}</div>
           <div class="text-xs text-[var(--muted-foreground)]">${k.sub}</div>
         </div>`).join('');
 
-      // Populate filter & group dropdowns
-      const groupSel = document.getElementById('sheet-group-col');
-      const fColSel = document.getElementById('sheet-filter-col');
-      const chartZone = document.getElementById('sheet-charts-zone');
-      if (sheetState.rows.length > 0 && sheetState.headers.length > 0) {
-        chartZone.classList.remove('hidden');
-        const groupOptions = categoryCols.length ? categoryCols : sheetState.headers.slice(0, 5);
-        sheetState.groupCol = groupOptions[0] || '';
-        groupSel.innerHTML = groupOptions.map(c => `<option value="${c}">${c}</option>`).join('');
-        fColSel.innerHTML = '<option value="">篩選欄位：全部</option>' + sheetState.headers.map(c => `<option value="${c}">${c}</option>`).join('');
-        renderSheetCharts();
-      } else {
-        chartZone.classList.add('hidden');
-      }
-      applySheetFilterAndRender();
+      document.getElementById('sheet-aif-bars').innerHTML = (ov.aif_industries || []).map(item => {
+        const val = parseFloat(item.score) || 0;
+        const isConst = item.industry.includes('營建');
+        const isAvg = item.industry.includes('整體平均');
+        const col = isConst ? 'var(--error)' : (isAvg ? 'var(--chart-4)' : 'var(--chart-1)');
+        return `<div class="space-y-1">
+          <div class="flex justify-between gap-2">
+            <span class="${isConst ? 'font-bold' : 'font-medium'}">${item.industry}</span>
+            <span class="tabular-nums font-bold" style="color:${col}">${item.score} 分 <span class="font-normal text-[var(--muted-foreground)]">(${item.diff})</span></span>
+          </div>
+          <div class="h-2.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${Math.min(100, val * 1.45)}%; background:${col};"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      renderDonut('donut-tw-ready', 'info-tw-ready', '9.1%', '營建Ready', [
+        { pct: 9.1, color: 'var(--chart-3)', title: 'Ready + Scaling (9.1%)', desc: 'AIF 2026 顯示營建業準備就緒比例僅 9.1%，遠低於 ICT 的 60.9% 與製造業的 38.5%。' },
+        { pct: 90.9, color: 'var(--chart-4)', title: '探索與未知階段 (90.9%)', desc: '高達 63.6% 營建企業尚未制定 AI 培訓計畫，這正是你切入自動化外掛與外包的巨大藍海。' }
+      ]);
+
+      document.getElementById('sheet-mic-list').innerHTML = (ov.mic_rates || []).map(m => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div><div class="font-semibold">${m.item}</div><div class="text-[var(--muted-foreground)]">${m.note}</div></div>
+          <span class="px-2 py-0.5 rounded bg-[var(--accent)] font-bold tabular-nums shrink-0 self-start sm:self-center">${m.rate}</span>
+        </div>`).join('');
+
+      document.getElementById('sheet-readiness-list').innerHTML = (ov.readiness || []).filter(r => r.note).map(r => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <div><div class="font-semibold">${r.item}</div><div class="text-[var(--muted-foreground)]">${r.note}</div></div>
+          <span class="px-2 py-0.5 rounded bg-[var(--accent)] font-bold tabular-nums shrink-0 self-start sm:self-center">${r.pct}</span>
+        </div>`).join('');
     }
 
-    function renderSheetCharts() {
-      const { numericCols } = detectColumns(sheetState.headers, sheetState.rows);
-      const col = sheetState.groupCol;
-      if (col) {
-        const counts = {};
-        sheetState.rows.forEach(r => { const k = r[col] || '(空白)'; counts[k] = (counts[k] || 0) + 1; });
-        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-        const top = sorted.slice(0, 5);
-        const otherSum = sorted.slice(5).reduce((acc, x) => acc + x[1], 0);
-        if (otherSum > 0) top.push(['其他項目', otherSum]);
-        const total = sheetState.rows.length || 1;
-        const segs = top.map(([name, cnt], idx) => ({
-          pct: (cnt / total) * 100,
-          color: CHART_COLORS[idx % CHART_COLORS.length],
-          title: name,
-          desc: `共 ${cnt} 筆，佔全部資料 ${((cnt / total) * 100).toFixed(1)}%`
-        }));
-        renderDonut('donut-sheet', 'info-sheet-donut', String(total), '總筆數', segs);
-        document.getElementById('sheet-donut-legend').innerHTML = segs.map(s => `
-          <div class="flex items-center justify-between gap-2">
-            <span class="flex items-center gap-1.5 min-w-0 truncate"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${s.color}"></span><span class="truncate">${s.title}</span></span>
-            <span class="font-bold tabular-nums shrink-0">${s.pct.toFixed(1)}%</span>
-          </div>`).join('');
-      }
-
-      const numBox = document.getElementById('sheet-num-stats');
-      if (!numericCols.length) {
-        numBox.innerHTML = '<div class="col-span-2 p-3 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">目前資料表主要為文字／日期紀錄欄位，暫無純數值統計欄；你仍可直接於下方搜尋、篩選與排序。</div>';
-      } else {
-        numBox.innerHTML = numericCols.slice(0, 6).map(h => {
-          const vals = sheetState.rows.map(r => parseNum(r[h])).filter(n => !Number.isNaN(n));
-          const sum = vals.reduce((a, b) => a + b, 0);
-          const avg = sum / (vals.length || 1);
-          const max = Math.max(...vals), min = Math.min(...vals);
-          return `<div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
-            <div class="font-bold truncate">${h}</div>
-            <div class="flex justify-between text-[var(--muted-foreground)]"><span>平均：<strong class="text-[var(--foreground)] tabular-nums">${avg.toLocaleString(undefined, {maximumFractionDigits: 1})}</strong></span><span>總計：<strong class="text-[var(--foreground)] tabular-nums">${sum.toLocaleString(undefined, {maximumFractionDigits: 1})}</strong></span></div>
-            <div class="text-[var(--muted-foreground)] tabular-nums">區間：${min.toLocaleString()} ～ ${max.toLocaleString()}</div>
-          </div>`;
-        }).join('');
-      }
+    function populateTableFilterDropdowns(tabObj) {
+      const fCol = document.getElementById('sheet-filter-col');
+      const fVal = document.getElementById('sheet-filter-val');
+      fCol.innerHTML = '<option value="">篩選欄位：全部</option>' + (tabObj.headers || []).map(h => `<option value="${h.replace(/"/g, '&quot;')}">${h}</option>`).join('');
+      fVal.innerHTML = '<option value="">全部值</option>';
     }
 
-    function applySheetFilterAndRender() {
+    function renderSheetTable() {
+      const t = hubState.tabs[hubState.activeTab];
+      if (!t) return;
+      document.getElementById('sheet-tab-heading').textContent = `${t.name}（共 ${t.count} 筆）`;
       const q = (document.getElementById('sheet-search').value || '').trim().toLowerCase();
       const fCol = document.getElementById('sheet-filter-col').value;
       const fVal = document.getElementById('sheet-filter-val').value;
-      let rows = sheetState.rows.filter(r => {
+      let rows = (t.rows || []).filter(r => {
         if (fCol && fVal && String(r[fCol] || '') !== fVal) return false;
         if (q && !Object.values(r).some(v => String(v || '').toLowerCase().includes(q))) return false;
         return true;
       });
-      if (sheetState.sortCol) {
-        const sc = sheetState.sortCol, asc = sheetState.sortAsc ? 1 : -1;
-        rows = rows.slice().sort((a, b) => {
-          const na = parseNum(a[sc]), nb = parseNum(b[sc]);
-          if (!Number.isNaN(na) && !Number.isNaN(nb)) return (na - nb) * asc;
-          return String(a[sc] || '').localeCompare(String(b[sc] || ''), 'zh-Hant') * asc;
-        });
+      if (hubState.sortCol) {
+        const sc = hubState.sortCol, asc = hubState.sortAsc ? 1 : -1;
+        rows = rows.slice().sort((a, b) => String(a[sc] || '').localeCompare(String(b[sc] || ''), 'zh-Hant', { numeric: true }) * asc);
       }
-      sheetState.filtered = rows;
+      hubState.filtered = rows;
 
       const thead = document.getElementById('sheet-thead');
       const tbody = document.getElementById('sheet-tbody');
-      if (!sheetState.headers.length) {
-        thead.innerHTML = '';
-        tbody.innerHTML = '<tr><td class="p-6 text-center text-[var(--muted-foreground)]">尚未載入試算表資料（開啟 Google 試算表「知道連結可檢視」後按右上角「立即同步最新資料」即可顯示）。</td></tr>';
-        document.getElementById('sheet-count-info').textContent = '顯示 0 筆';
-        return;
-      }
-
-      thead.innerHTML = '<tr>' + sheetState.headers.map(h => {
-        const mark = sheetState.sortCol === h ? (sheetState.sortAsc ? ' ▲' : ' ▼') : '';
-        return `<th data-col="${h}" class="sheet-th py-2 px-3 text-left font-semibold cursor-pointer whitespace-nowrap select-none">${h}${mark}</th>`;
+      thead.innerHTML = '<tr>' + t.headers.map(h => {
+        const mark = hubState.sortCol === h ? (hubState.sortAsc ? ' ▲' : ' ▼') : '';
+        return `<th data-col="${h.replace(/"/g, '&quot;')}" class="sheet-th py-2 px-3 text-left font-semibold cursor-pointer whitespace-nowrap select-none">${h}${mark}</th>`;
       }).join('') + '</tr>';
+      thead.querySelectorAll('.sheet-th').forEach(th => th.addEventListener('click', () => {
+        const col = th.dataset.col;
+        if (hubState.sortCol === col) hubState.sortAsc = !hubState.sortAsc; else { hubState.sortCol = col; hubState.sortAsc = true; }
+        renderSheetTable();
+      }));
 
-      thead.querySelectorAll('.sheet-th').forEach(th => {
-        th.addEventListener('click', () => {
-          const col = th.dataset.col;
-          if (sheetState.sortCol === col) sheetState.sortAsc = !sheetState.sortAsc;
-          else { sheetState.sortCol = col; sheetState.sortAsc = true; }
-          applySheetFilterAndRender();
-        });
-      });
-
-      const shown = rows.slice(0, 200);
-      tbody.innerHTML = shown.length ? shown.map(r => '<tr>' + sheetState.headers.map(h => {
+      tbody.innerHTML = rows.length ? rows.map(r => '<tr>' + t.headers.map(h => {
         const val = r[h] || '';
-        const cellHtml = /^https?:\/\//i.test(val) ? `<a href="${val}" target="_blank" rel="noopener" class="underline" style="color:var(--chart-1)">開啟連結</a>` : val.replace(/</g, '&lt;');
-        return `<td class="py-2 px-3 whitespace-nowrap max-w-[280px] truncate" title="${val.replace(/"/g, '&quot;')}">${cellHtml}</td>`;
-      }).join('') + '</tr>').join('') : '<tr><td colspan="99" class="p-5 text-center text-[var(--muted-foreground)]">查無符合篩選條件的資料。</td></tr>';
+        const esc = val.replace(/</g, '&lt;');
+        const cell = /^https?:\/\//i.test(val) ? `<a href="${val}" target="_blank" rel="noopener" class="underline" style="color:var(--chart-1)">開啟來源</a>` : esc;
+        return `<td class="py-2 px-3 align-top max-w-[340px] leading-relaxed">${cell}</td>`;
+      }).join('') + '</tr>').join('') : '<tr><td colspan="99" class="p-6 text-center text-[var(--muted-foreground)]">查無符合條件的資料。</td></tr>';
 
-      document.getElementById('sheet-count-info').textContent = `符合 ${rows.length} 筆（總計 ${sheetState.rows.length} 筆${rows.length > 200 ? '，表格顯示前 200 筆，可匯出 CSV 看全部' : ''}）`;
+      document.getElementById('sheet-count-info').textContent = `顯示 ${rows.length} / ${t.count} 筆｜來源：Google 試算表「${t.name}」`;
     }
 
-    document.getElementById('btn-sync-now').addEventListener('click', syncGoogleSheet);
-    document.getElementById('sheet-search').addEventListener('input', applySheetFilterAndRender);
-    document.getElementById('sheet-group-col').addEventListener('change', e => { sheetState.groupCol = e.target.value; renderSheetCharts(); });
+    function renderActiveSheetTab() {
+      const isOv = hubState.activeTab === 'overview';
+      document.getElementById('sheet-overview-panel').classList.toggle('hidden', !isOv);
+      document.getElementById('sheet-table-panel').classList.toggle('hidden', isOv);
+      if (isOv) renderSheetOverview();
+      else if (hubState.tabs[hubState.activeTab]) {
+        populateTableFilterDropdowns(hubState.tabs[hubState.activeTab]);
+        renderSheetTable();
+      }
+    }
+
+    document.querySelectorAll('.stab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        hubState.activeTab = btn.dataset.stab;
+        hubState.sortCol = '';
+        document.getElementById('sheet-search').value = '';
+        document.querySelectorAll('.stab-btn').forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('btn-active', on);
+          b.classList.toggle('bg-[var(--card)]', !on);
+          b.classList.toggle('text-[var(--muted-foreground)]', !on);
+        });
+        renderActiveSheetTab();
+      });
+    });
+
+    document.getElementById('btn-sync-now').addEventListener('click', loadAllSheetData);
+    document.getElementById('sheet-search').addEventListener('input', renderSheetTable);
     document.getElementById('sheet-filter-col').addEventListener('change', e => {
       const col = e.target.value;
+      const t = hubState.tabs[hubState.activeTab];
       const valSel = document.getElementById('sheet-filter-val');
-      if (!col) { valSel.innerHTML = '<option value="">全部值</option>'; }
+      if (!col || !t) valSel.innerHTML = '<option value="">全部值</option>';
       else {
-        const uniq = Array.from(new Set(sheetState.rows.map(r => r[col] || ''))).sort();
-        valSel.innerHTML = '<option value="">全部值</option>' + uniq.slice(0, 100).map(v => `<option value="${v.replace(/"/g, '&quot;')}">${v || '(空白)'}</option>`).join('');
+        const uniq = Array.from(new Set(t.rows.map(r => r[col] || ''))).sort();
+        valSel.innerHTML = '<option value="">全部值</option>' + uniq.slice(0, 80).map(v => `<option value="${v.replace(/"/g, '&quot;')}">${v || '(空白)'}</option>`).join('');
       }
-      applySheetFilterAndRender();
+      renderSheetTable();
     });
-    document.getElementById('sheet-filter-val').addEventListener('change', applySheetFilterAndRender);
+    document.getElementById('sheet-filter-val').addEventListener('change', renderSheetTable);
     document.getElementById('btn-export-csv').addEventListener('click', () => {
-      if (!sheetState.headers.length) return;
+      const t = hubState.tabs[hubState.activeTab];
+      if (!t || !t.headers.length) return;
       const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
-      const csv = '\uFEFF' + [sheetState.headers.map(esc).join(','), ...sheetState.filtered.map(r => sheetState.headers.map(h => esc(r[h])).join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const csv = '\uFEFF' + [t.headers.map(esc).join(','), ...hubState.filtered.map(r => t.headers.map(h => esc(r[h])).join(','))].join('\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `每日試算表篩選匯出_${new Date().toISOString().slice(0,10)}.csv`;
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `${t.name}_${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
     });
 
-    // Kick off live sync immediately
-    syncGoogleSheet();
+    loadAllSheetData();
 
     window.addEventListener('themechange', () => { renderAllDonuts(); renderGrowth(); });
   </script>
