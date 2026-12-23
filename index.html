@@ -97,7 +97,7 @@
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="px-2 py-0.5 rounded font-semibold bg-[var(--accent)] border border-[var(--border)]">獨立雲端版｜電腦免開機即時更新</span>
             <span class="text-[var(--success)] font-medium">● 6 分頁試算表開頁即時同步 ＋ 每日備份快照</span>
-            <span class="text-[var(--muted-foreground)]">基準期：2026-12-21 (W52)</span>
+            <span class="text-[var(--muted-foreground)]">基準期：2026-12-23 (W52 補齊)</span>
           </div>
           <h1 class="text-lg sm:text-xl font-bold tracking-tight">台灣土木・營造・BIM × AI 深度分級、缺工根因與落地解方儀表板</h1>
         </div>
@@ -516,6 +516,12 @@
             </thead>
             <tbody class="divide-y divide-[var(--border)]">
               <tr>
+                <td class="py-2 pr-3 font-semibold tabular-nums">2026-12-23 (補齊)</td>
+                <td class="py-2 pr-3 tabular-nums">追蹤企業 32 家 (+8)｜社群 23 筆 (+6)｜商機 17 項 (+4)</td>
+                <td class="py-2 pr-3 tabular-nums">建研所 BIM 缺口 250 人｜桃園青埔 AI 巡查獲金質獎</td>
+                <td class="py-2 text-[var(--muted-foreground)]">12/22 非都會小型事務所（花蓮梁家誠）開出專職「AI 操作人員」顯見需求下沉；12/23 桃園青埔道路橋梁因導入 AI 巡查獲第 26 屆公共工程金質獎（12/20），並補齊本土 Revit 外掛與智慧營建案例。</td>
+              </tr>
+              <tr>
                 <td class="py-2 pr-3 font-semibold tabular-nums">2026-W52 (12/21)</td>
                 <td class="py-2 pr-3 tabular-nums">AIF 營建指數 26.90｜Ready 9.1%｜核心整合 6.6%</td>
                 <td class="py-2 pr-3 tabular-nums">MIC 營建 36.7%（逾7成委外）｜Bluebeam 94% 擴投</td>
@@ -655,6 +661,18 @@
       <div id="sheet-overview-panel" class="space-y-4">
         <div id="sheet-overview-note" class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]"></div>
         <div id="sheet-overview-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <!-- Latest 3 Days Daily Update Highlights (Instant visibility on landing!) -->
+        <div class="zone-green border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 text-[var(--primary-foreground)]" style="background:var(--chart-3)">NEW</span>
+              <h3 class="text-sm font-bold">最新每日自動追蹤動態（最近 3 日重點，點「每日更新紀錄」看全部）</h3>
+            </div>
+            <span id="sheet-latest-date-pill" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums">最新追蹤：載入中...</span>
+          </div>
+          <div id="sheet-recent-updates" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-7 zone-blue border border-[var(--border)] rounded-xl p-4 space-y-3">
@@ -1275,7 +1293,7 @@
       updatedAt: ''
     };
 
-    function fetchGvizJSONP(gid) {
+    function fetchGvizJSONP(gid, rawHeadersZero = false) {
       return new Promise((resolve, reject) => {
         const cb = '__gviz_' + gid + '_' + Math.floor(Math.random() * 1e7);
         const timer = setTimeout(() => { clean(); reject(new Error('timeout')); }, 8000);
@@ -1298,9 +1316,31 @@
           resolve({ cols, rawRows });
         };
         s.onerror = () => { clean(); reject(new Error('script_err')); };
-        s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&gid=${gid}&_ts=${Date.now()}`;
+        const hdrParam = rawHeadersZero ? '&headers=0' : '';
+        s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&gid=${gid}${hdrParam}&_ts=${Date.now()}`;
         document.head.appendChild(s);
       });
+    }
+
+    function parseLiveOverview(gviz) {
+      const rows = gviz.rawRows || [];
+      if (rows.length < 6) return null;
+      const g = (r, i) => (r && i < r.length ? (r[i] || '').trim() : '');
+      const title = (rows[0].find(Boolean) || '').trim();
+      const note = (rows[1].find(Boolean) || '').trim();
+      const kpis = [];
+      [1, 4, 7, 10].forEach(idx => {
+        const label = g(rows[2], idx), value = g(rows[3], idx), sub = g(rows[4], idx);
+        if (label && value) kpis.push({ label, value, sub });
+      });
+      const aif_industries = [], mic_rates = [], readiness = [];
+      for (let k = 7; k < rows.length; k++) {
+        const r = rows[k];
+        if (g(r, 1) && g(r, 2)) aif_industries.push({ industry: g(r, 1), score: g(r, 2), diff: g(r, 3) });
+        if (g(r, 5) && g(r, 6) && !g(r, 5).startsWith('2026-')) mic_rates.push({ item: g(r, 5), rate: g(r, 6), note: g(r, 7) });
+        if (g(r, 9) && g(r, 10) && g(r, 9) !== '營建業 AI 成熟度分布') readiness.push({ item: g(r, 9), pct: g(r, 10), note: g(r, 11) });
+      }
+      return { title, note, kpis, aif_industries, mic_rates, readiness };
     }
 
     function normalizeLiveTab(name, gid, gviz) {
@@ -1357,10 +1397,20 @@
         }
       } catch (_) {}
 
-      // 2. Live upgrade via Google GViz JSONP (works 24/7 even when PC is off!)
+      // 2. Live upgrade via Google GViz JSONP for BOTH overview (gid=0) AND all 5 detail tabs!
       try {
-        const liveResults = await Promise.allSettled(LIVE_TABS_META.map(m => fetchGvizJSONP(m.gid).then(g => ({ m, g }))));
+        const [ovRes, ...liveResults] = await Promise.allSettled([
+          fetchGvizJSONP('0', true),
+          ...LIVE_TABS_META.map(m => fetchGvizJSONP(m.gid).then(g => ({ m, g })))
+        ]);
         let okCount = 0;
+        if (ovRes.status === 'fulfilled') {
+          const parsedOv = parseLiveOverview(ovRes.value);
+          if (parsedOv && parsedOv.kpis.length) {
+            hubState.overview = parsedOv;
+            okCount++;
+          }
+        }
         liveResults.forEach(r => {
           if (r.status === 'fulfilled') {
             const { m, g } = r.value;
@@ -1374,10 +1424,10 @@
         if (okCount > 0) {
           hubState.mode = 'live';
           hubState.updatedAt = new Date().toLocaleString('zh-TW', { hour12: false });
-          badgeEl.textContent = '● Google 雲端即時同步（Live）';
+          badgeEl.textContent = '● Google 雲端 6 分頁即時同步（Live）';
           badgeEl.style.color = 'var(--success)';
           const totalRec = Object.values(hubState.tabs).reduce((a, t) => a + (t.count || 0), 0);
-          statusEl.textContent = `即時同步完成！已連線 ${okCount} 個明細分頁＋總覽指標（共 ${totalRec} 筆最新資料）｜抓取時間：${hubState.updatedAt}`;
+          statusEl.textContent = `全站即時同步完成！已即時抓取 ${okCount}/6 個分頁（共 ${totalRec} 筆最新資料）｜抓取時間：${hubState.updatedAt}`;
         } else {
           badgeEl.textContent = '● 每日快照模式';
           badgeEl.style.color = 'var(--chart-1)';
@@ -1398,12 +1448,35 @@
       document.getElementById('sheet-overview-note').textContent = ov.note || '';
 
       const colors = ['var(--error)', 'var(--chart-1)', 'var(--chart-2)', 'var(--chart-5)'];
-      document.getElementById('sheet-overview-kpis').innerHTML = (ov.kpis || []).map((k, i) => `
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1" style="border-top:3px solid ${colors[i % colors.length]}">
+      const compCnt = (hubState.tabs.companies && hubState.tabs.companies.count) || '';
+      const commCnt = (hubState.tabs.community && hubState.tabs.community.count) || '';
+      document.getElementById('sheet-overview-kpis').innerHTML = (ov.kpis || []).map((k, i) => {
+        let sub = k.sub || '';
+        if (i === 1 && compCnt) sub = `逾 7 成委外｜已即時追蹤 ${compCnt} 家轉型企業`;
+        if (i === 3 && commCnt) sub = `61.8% 影子 AI 失控｜已即時收錄 ${commCnt} 筆社群討論`;
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1" style="border-top:3px solid ${colors[i % colors.length]}">
           <div class="text-xs text-[var(--muted-foreground)]">${k.label}</div>
           <div class="text-2xl font-bold tabular-nums" style="color:${colors[i % colors.length]}">${k.value}</div>
-          <div class="text-xs text-[var(--muted-foreground)]">${k.sub}</div>
-        </div>`).join('');
+          <div class="text-xs text-[var(--muted-foreground)]">${sub}</div>
+        </div>`;
+      }).join('');
+
+      // Render Latest 3 Days Daily Log Highlights directly on Overview
+      const logs = (hubState.tabs.daily_log && hubState.tabs.daily_log.rows) ? hubState.tabs.daily_log.rows.slice().reverse().slice(0, 3) : [];
+      const pill = document.getElementById('sheet-latest-date-pill');
+      if (logs.length) {
+        pill.textContent = `最新追蹤日：${logs[0]['更新日期'] || ''}`;
+        document.getElementById('sheet-recent-updates').innerHTML = logs.map((r, idx) => `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="tabular-nums" style="color:${idx === 0 ? 'var(--chart-3)' : 'var(--foreground)'}">${r['更新日期'] || ''}</strong>
+              <span class="px-1.5 py-0.5 rounded bg-[var(--accent)] tabular-nums">企業 +${r['本日新增/異動企業數'] || 0}｜社群 +${r['本日新增社群貼文數'] || 0}</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${(r['重點摘要'] || '').replace(/</g, '&lt;')}</p>
+          </div>`).join('');
+      } else {
+        pill.textContent = '載入中...';
+      }
 
       document.getElementById('sheet-aif-bars').innerHTML = (ov.aif_industries || []).map(item => {
         const val = parseFloat(item.score) || 0;
